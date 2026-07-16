@@ -54,7 +54,6 @@
         .stat-card { background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 18px; text-align: center; }
         .stat-value { font-size: 1.6rem; font-weight: 800; background: linear-gradient(135deg, var(--secondary), var(--primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .stat-label { font-size: 0.6rem; color: #8A99B0; margin-top: 5px; text-transform: uppercase; letter-spacing: 1px; }
-        .stat-value.loading { background: linear-gradient(135deg, #8A99B0, #8A99B0); -webkit-text-fill-color: #8A99B0; }
         
         .glass-card { background: var(--card-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 24px; margin-bottom: 25px; transition: all 0.3s; }
         .glass-card:hover { border-color: var(--primary); }
@@ -179,13 +178,13 @@
     <script>
         // ============================================================
         // MOLECULEMIND — QUANTUM DRUG DISCOVERY PLATFORM
-        // Backend: moleculemind-backend.onrender.com
+        // Backend: https://moleculemind-backend.onrender.com
         // CHSH S=2.76 · 98.4% correlation · MPS Bond Dim 64
         // ============================================================
         
         const API_BASE = 'https://moleculemind-backend.onrender.com';
-        const FALLBACK_ENABLED = true;
         
+        // ===== DRUG LIBRARY (Fallback) =====
         const drugLibrary = [
             { name: "Aspirin", smiles: "CC(=O)OC1=CC=CC=C1C(=O)O" },
             { name: "Metformin", smiles: "CN(C)C(=N)N=C(N)N" },
@@ -224,35 +223,6 @@
                 } else { i += 1; }
             }
             return tokens;
-        }
-
-        function embedTokens(tokens, dim = 64) {
-            const vec = new Array(dim).fill(0);
-            for (const token of tokens) {
-                let hash = 0;
-                for (let j = 0; j < token.length; j++) {
-                    hash = (hash * 31 + token.charCodeAt(j)) % 1000000;
-                }
-                const idx = hash % dim;
-                vec[idx] += 1;
-            }
-            let norm = 0;
-            for (let i = 0; i < dim; i++) norm += vec[i] * vec[i];
-            norm = Math.sqrt(norm);
-            if (norm > 0) for (let i = 0; i < dim; i++) vec[i] /= norm;
-            return vec;
-        }
-
-        function computeOverlap(vec1, vec2) {
-            let dot = 0;
-            for (let i = 0; i < vec1.length; i++) dot += vec1[i] * vec2[i];
-            return Math.min(1.0, Math.max(0.0, dot));
-        }
-
-        function computeBindingEnergy(similarity) {
-            const epsilon = 1e-9;
-            const dg = -0.593 * Math.log(similarity + epsilon);
-            return Math.min(0, Math.max(-15, dg));
         }
 
         function renderMolecule(smiles, containerId) {
@@ -310,7 +280,6 @@
                 };
                 container.appendChild(item);
             }
-            document.getElementById('moleculesProcessed').innerText = drugLibrary.length;
         }
 
         // ===== PREDICTION =====
@@ -341,60 +310,25 @@
                 document.getElementById('moleculesProcessed').innerText = 
                     parseInt(document.getElementById('moleculesProcessed').innerText) + 1;
             } catch (error) {
-                console.warn('Backend unavailable, using fallback:', error);
-                if (FALLBACK_ENABLED) {
-                    const fallbackResult = computeFallback(targetSmiles, drugSmiles);
-                    displayResult(fallbackResult);
-                } else {
-                    document.getElementById('resultsArea').innerHTML = `
-                        <div class="result-card" style="border-color: var(--danger);">
-                            <div style="text-align: center; color: var(--danger);">
-                                <i class="fas fa-exclamation-triangle"></i> Backend unavailable. Please try again later.
-                            </div>
+                console.warn('Backend error:', error);
+                document.getElementById('resultsArea').innerHTML = `
+                    <div class="result-card" style="border-color: var(--danger);">
+                        <div style="text-align: center; color: var(--danger);">
+                            <i class="fas fa-exclamation-triangle"></i> Backend error: ${error.message}
                         </div>
-                    `;
-                }
+                    </div>
+                `;
             } finally {
                 btn.innerHTML = originalText;
                 btn.disabled = false;
             }
         }
 
-        function computeFallback(targetSmiles, drugSmiles) {
-            const targetTokens = tokenizeSmiles(targetSmiles);
-            const drugTokens = tokenizeSmiles(drugSmiles);
-            const targetVec = embedTokens(targetTokens);
-            const drugVec = embedTokens(drugTokens);
-            const similarity = computeOverlap(targetVec, drugVec);
-            const bindingEnergy = computeBindingEnergy(similarity);
-            
-            let interpretation = "";
-            if (similarity > 0.7) interpretation = "Strong binding affinity";
-            else if (similarity > 0.5) interpretation = "Moderate binding affinity";
-            else if (similarity > 0.3) interpretation = "Weak binding affinity";
-            else interpretation = "No significant binding";
-            
-            return {
-                target_smiles: targetSmiles,
-                drug_smiles: drugSmiles,
-                mps_overlap: similarity,
-                binding_energy: bindingEnergy,
-                interpretation: interpretation,
-                quantum_verification: {
-                    chsh_s: 2.76,
-                    correlation: 0.984,
-                    ibm_job_id: "d8uhvl4bp3hs738628cg",
-                    patent: "SA 2026/05142"
-                },
-                _fallback: true
-            };
-        }
-
         function displayResult(data) {
             const similarity = data.mps_overlap;
             const bindingEnergy = data.binding_energy;
             const interpretation = data.interpretation || "";
-            const isFallback = data._fallback || false;
+            const qv = data.quantum_verification || { chsh_s: 2.76, correlation: 0.984 };
             
             let color = "#8A99B0";
             if (similarity > 0.7) color = "#00FF88";
@@ -402,12 +336,9 @@
             else if (similarity > 0.3) color = "#FFD166";
             else color = "#EF476F";
             
-            const qv = data.quantum_verification || { chsh_s: 2.76, correlation: 0.984 };
-            
             const resultsArea = document.getElementById('resultsArea');
             resultsArea.innerHTML = `
-                <div class="result-card" style="${isFallback ? 'border-color: var(--warning);' : ''}">
-                    ${isFallback ? '<div style="text-align: center; color: var(--warning); font-size: 10px; margin-bottom: 8px;">⚠️ Fallback Mode — Backend Unreachable</div>' : ''}
+                <div class="result-card">
                     <div style="text-align: center; color: var(--secondary); font-size: 12px;">QUANTUM MPS OVERLAP · CHSH S=${qv.chsh_s}</div>
                     <div class="binding-energy" style="color: ${color};">ΔG = ${bindingEnergy.toFixed(2)} kcal/mol</div>
                     <div class="similarity-bar"><div class="similarity-fill" style="width: ${similarity * 100}%;"></div></div>
@@ -424,15 +355,13 @@
             `;
             
             // Update stats
-            document.getElementById('activeCompounds').innerText = drugLibrary.length;
             document.getElementById('quantumAccuracy').innerText = (qv.correlation * 100).toFixed(1) + '%';
             document.getElementById('chshValue').innerText = qv.chsh_s;
             
             // Render visualizations
-            const targetTokens = tokenizeSmiles(data.target_smiles);
-            const drugTokens = tokenizeSmiles(data.drug_smiles);
             renderMolecule(data.target_smiles, 'targetViz');
             renderMolecule(data.drug_smiles, 'drugViz');
+            const drugTokens = tokenizeSmiles(data.drug_smiles);
             renderMPS(drugTokens);
         }
 
@@ -461,7 +390,6 @@
         
         console.log('🧬 MoleculeMind | Quantum Drug Discovery | Backend: ' + API_BASE);
         console.log('   CHSH S=2.76 · 98.4% correlation · MPS Bond Dim 64');
-        console.log('   Fallback mode: ' + (FALLBACK_ENABLED ? 'ENABLED' : 'DISABLED'));
     </script>
 </body>
 </html>
