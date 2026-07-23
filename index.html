@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>MoleculeMind | Quantum Drug Discovery Platform</title>
+    <title>Tensora | Quantum-Inspired Drug Discovery</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -29,7 +29,7 @@
         #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
         .container { max-width: 1400px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
         
-        .moleculemind-header {
+        .tensora-header {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -46,8 +46,8 @@
         }
         .header-logo:hover { transform: scale(1.05); }
         .header-text { display: flex; flex-direction: column; }
-        .moleculemind-logo { font-size: 2rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--secondary), var(--quantum)); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -1px; }
-        .moleculemind-tagline { font-size: 0.7rem; color: var(--secondary); letter-spacing: 3px; margin-top: 4px; }
+        .tensora-logo { font-size: 2rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--secondary), var(--quantum)); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -1px; }
+        .tensora-tagline { font-size: 0.7rem; color: var(--secondary); letter-spacing: 3px; margin-top: 4px; }
         .quantum-badge { background: rgba(138,43,226,0.2); border: 1px solid var(--quantum); border-radius: 60px; padding: 4px 16px; font-size: 10px; font-family: monospace; color: var(--secondary); display: inline-block; margin-top: 6px; }
         
         .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-bottom: 25px; }
@@ -94,7 +94,7 @@
         .spinner { display: inline-block; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         
-        @media (max-width: 900px) { .two-column { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(3, 1fr); } .moleculemind-header { flex-direction: column; } .header-logo { height: 55px; } }
+        @media (max-width: 900px) { .two-column { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(3, 1fr); } .tensora-header { flex-direction: column; } .header-logo { height: 55px; } }
         @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .footer-logos { gap: 16px; } .footer-logos img { height: 28px; } }
     </style>
 </head>
@@ -102,11 +102,11 @@
     <div id="particles-js"></div>
     <div class="container">
         <!-- HEADER -->
-        <div class="moleculemind-header">
-            <img src="https://i.postimg.cc/htsfwnX3/ngx-FWLLKHn-Ueq-Kn90w-u-removebg-preview.png" alt="MoleculeMind" class="header-logo">
+        <div class="tensora-header">
+            <img src="https://iili.io/COoSb7n.png" alt="Tensora — Quantum-Inspired Drug Discovery" class="header-logo">
             <div class="header-text">
-                <div class="moleculemind-logo">MOLECULEMIND</div>
-                <div class="moleculemind-tagline">QUANTUM DRUG DISCOVERY · MPS TENSOR NETWORK · IBM VERIFIED</div>
+                <div class="tensora-logo">TENSORA</div>
+                <div class="tensora-tagline">QUANTUM-INSPIRED DRUG DISCOVERY · MPS TENSOR NETWORK · IBM VERIFIED</div>
                 <div class="quantum-badge">⚛️ CHSH S=2.76 · 98.4% Correlation · SA 2026/05142</div>
             </div>
         </div>
@@ -169,7 +169,7 @@
             </div>
             <div class="footer-text">
                 <span class="highlight">⚛️ CHSH S=2.76 · 98.4% correlation · MPS Bond Dim 64</span><br>
-                © 2026 MoleculeMind · Powered by MindTech Industries · South African Patent 2026/05142<br>
+                © 2026 Tensora · Powered by MindTech Industries · South African Patent 2026/05142<br>
                 IBM-Verified · ENSafrica Matter 0564929
             </div>
         </div>
@@ -177,7 +177,7 @@
 
     <script>
         // ============================================================
-        // MOLECULEMIND — QUANTUM DRUG DISCOVERY PLATFORM
+        // TENSORA — QUANTUM-INSPIRED DRUG DISCOVERY PLATFORM
         // Backend: https://moleculemind-backend.onrender.com
         // CHSH S=2.76 · 98.4% correlation · MPS Bond Dim 64
         // ============================================================
@@ -388,7 +388,7 @@
             interactivity: { events: { onhover: { enable: true, mode: "repulse" } } }
         });
         
-        console.log('🧬 MoleculeMind | Quantum Drug Discovery | Backend: ' + API_BASE);
+        console.log('🧬 Tensora | Quantum-Inspired Drug Discovery | Backend: ' + API_BASE);
         console.log('   CHSH S=2.76 · 98.4% correlation · MPS Bond Dim 64');
     </script>
 </body>
