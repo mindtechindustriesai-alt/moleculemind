@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Tensora v2.1.0 | Quantum-Inspired Drug Discovery — Measured Trust</title>
+    <title>Tensora v2.2.0 | Measured Trust · Docking Workbench · Attestation Ledger</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -16,80 +16,104 @@
             --primary: #00B4D8; --primary-dark: #0096C7; --secondary: #00F5D4;
             --quantum: #8A2BE2; --quantum-glow: rgba(138, 43, 226, 0.4);
             --success: #00FF88; --danger: #EF476F; --warning: #FFD166;
-            --dark: #0A0F1A; --glass: rgba(15, 25, 45, 0.45);
-            --glass-border: rgba(0, 180, 216, 0.25); --card-bg: rgba(20, 28, 40, 0.5);
+            --dark: #070B12; --dark-2: #0B111C;
+            --glass: rgba(12, 20, 34, 0.45);
+            --glass-border: rgba(0, 180, 216, 0.22);
+            --glass-soft: rgba(10, 16, 28, 0.35);
+            --card-bg: rgba(14, 22, 36, 0.42);
+            --card-hover: rgba(18, 28, 46, 0.55);
         }
-        body { background: var(--dark); color: #E8EDF5; font-family: 'Exo 2', sans-serif; min-height: 100vh; overflow-x: hidden; }
-        #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        html, body { height: 100%; }
+        body {
+            background:
+                radial-gradient(1200px 600px at 15% -10%, rgba(0, 180, 216, 0.10), transparent 60%),
+                radial-gradient(900px 500px at 90% 10%, rgba(138, 43, 226, 0.10), transparent 60%),
+                linear-gradient(180deg, var(--dark) 0%, var(--dark-2) 100%);
+            color: #E8EDF5; font-family: 'Exo 2', sans-serif; min-height: 100vh; overflow-x: hidden;
+        }
+        #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.45; }
         .container { max-width: 1400px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
 
         .tensora-header { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 20px 0 15px; flex-wrap: wrap; text-align: center; }
-        .header-logo { height: 70px; width: auto; filter: drop-shadow(0 0 20px rgba(0,180,216,0.3)); transition: transform 0.3s; }
+        .header-logo { height: 70px; width: auto; filter: drop-shadow(0 0 18px rgba(0,180,216,0.25)); transition: transform 0.3s; }
         .header-logo:hover { transform: scale(1.05); }
-        .header-text { display: flex; flex-direction: column; }
+        .header-text { display: flex; flex-direction: column; align-items: center; }
         .tensora-logo { font-size: 2rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--secondary), var(--quantum)); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -1px; }
         .tensora-tagline { font-size: 0.7rem; color: var(--secondary); letter-spacing: 3px; margin-top: 4px; }
-        .quantum-badge { background: rgba(138,43,226,0.15); border: 1px solid var(--quantum); border-radius: 60px; padding: 4px 16px; font-size: 10px; font-family: monospace; color: var(--warning); display: inline-block; margin-top: 6px; }
+        .quantum-badge { background: rgba(138,43,226,0.12); border: 1px solid rgba(138,43,226,0.45); border-radius: 60px; padding: 4px 16px; font-size: 10px; font-family: monospace; color: var(--warning); display: inline-block; margin-top: 6px; backdrop-filter: blur(8px); }
 
         .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-bottom: 25px; }
-        .stat-card { background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 18px; text-align: center; }
+        .stat-card { background: var(--glass-soft); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); border: 1px solid var(--glass-border); border-radius: 20px; padding: 18px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.04); }
         .stat-value { font-size: 1.6rem; font-weight: 800; background: linear-gradient(135deg, var(--secondary), var(--primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .stat-value.unmeasured { color: var(--warning); background: none; -webkit-text-fill-color: var(--warning); }
         .stat-label { font-size: 0.6rem; color: #8A99B0; margin-top: 5px; text-transform: uppercase; letter-spacing: 1px; }
 
-        .glass-card { background: var(--card-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 24px; margin-bottom: 25px; transition: all 0.3s; }
-        .glass-card:hover { border-color: var(--primary); }
-        .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--glass-border); }
+        .glass-card { background: var(--card-bg); backdrop-filter: blur(22px) saturate(1.15); -webkit-backdrop-filter: blur(22px) saturate(1.15); border: 1px solid var(--glass-border); border-radius: 24px; padding: 24px; margin-bottom: 25px; transition: all 0.3s; box-shadow: 0 12px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.03); }
+        .glass-card:hover { border-color: rgba(0,180,216,0.5); background: var(--card-hover); }
+        .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(0,180,216,0.16); }
         .card-header i { font-size: 1.4rem; color: var(--primary); }
         .card-header h3 { font-size: 1.1rem; font-weight: 600; }
 
         .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px; }
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 6px; font-size: 11px; color: var(--secondary); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
-        .form-group input, .form-group textarea { width: 100%; padding: 12px; background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); border-radius: 14px; color: white; font-size: 13px; font-family: monospace; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; background: rgba(0,0,0,0.28); border: 1px solid rgba(0,180,216,0.2); border-radius: 14px; color: white; font-size: 13px; font-family: monospace; transition: border-color 0.2s, background 0.2s; }
         .form-group textarea { min-height: 70px; resize: vertical; }
-        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); background: rgba(0,0,0,0.36); }
 
-        .btn-quantum { background: linear-gradient(135deg, var(--quantum), var(--primary)); border: none; padding: 14px; border-radius: 40px; color: white; font-weight: 600; cursor: pointer; width: 100%; transition: all 0.3s; }
-        .btn-quantum:hover { transform: translateY(-2px); box-shadow: 0 8px 20px var(--quantum-glow); }
-        .btn-quantum:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-quantum { background: linear-gradient(135deg, var(--quantum), var(--primary)); border: none; padding: 14px; border-radius: 40px; color: white; font-weight: 600; cursor: pointer; width: 100%; transition: all 0.3s; box-shadow: 0 6px 18px rgba(138,43,226,0.25); }
+        .btn-quantum:hover { transform: translateY(-2px); box-shadow: 0 10px 26px var(--quantum-glow); }
+        .btn-quantum:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
-        .result-card { background: linear-gradient(135deg, rgba(0,180,216,0.1), rgba(138,43,226,0.05)); border-radius: 20px; padding: 20px; margin-top: 20px; }
-        .similarity-bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; margin: 10px 0; }
+        .result-card { background: linear-gradient(135deg, rgba(0,180,216,0.08), rgba(138,43,226,0.04)); border: 1px solid rgba(0,180,216,0.14); border-radius: 20px; padding: 20px; margin-top: 20px; }
+        .similarity-bar { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin: 10px 0; }
         .similarity-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); width: 0%; border-radius: 4px; transition: width 0.5s ease; }
 
-        .molecule-viz { display: flex; justify-content: center; align-items: center; min-height: 120px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 14px; margin: 15px 0; }
-        .molecule-viz svg { max-width: 100%; height: auto; }
+        .molecule-viz { display: flex; justify-content: center; align-items: center; min-height: 140px; padding: 12px; background: rgba(0,0,0,0.18); border: 1px solid rgba(0,180,216,0.14); border-radius: 16px; margin: 15px 0; overflow: hidden; }
+        .molecule-viz svg { max-width: 100%; height: auto; display: block; background: transparent !important; }
         .molecule-viz .fallback-atoms { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
         .atom { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; background: rgba(0,180,216,0.15); border: 1px solid var(--glass-border); }
 
-        .viewer-3d { width: 100%; height: 300px; background: rgba(0,0,0,0.3); border-radius: 14px; margin: 15px 0; }
+        .viewer-3d {
+            width: 100%; height: 300px;
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(0, 180, 216, 0.16);
+            border-radius: 16px;
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .viewer-3d > div, .viewer-3d canvas { background: transparent !important; }
 
-        .drug-library { max-height: 300px; overflow-y: auto; }
-        .drug-item { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.2s; }
-        .drug-item:hover { background: rgba(0,180,216,0.1); transform: translateX(5px); }
+        .drug-library { max-height: 300px; overflow-y: auto; padding-right: 4px; }
+        .drug-item { background: rgba(0,0,0,0.18); border: 1px solid rgba(0,180,216,0.08); border-radius: 12px; padding: 10px 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.2s; }
+        .drug-item:hover { background: rgba(0,180,216,0.10); transform: translateX(5px); border-color: rgba(0,180,216,0.3); }
 
         .capability-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-        .capability-card { background: rgba(0,0,0,0.3); border-radius: 14px; padding: 14px; border-left: 3px solid var(--warning); }
+        .capability-card { background: rgba(0,0,0,0.22); border-radius: 14px; padding: 14px; border-left: 3px solid var(--warning); }
         .capability-card.live { border-left-color: var(--success); }
         .capability-card.not-verified { border-left-color: var(--warning); }
         .capability-card.not-implemented { border-left-color: var(--danger); }
         .capability-name { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
         .capability-status { font-size: 10px; font-family: monospace; padding: 2px 8px; border-radius: 10px; display: inline-block; }
-        .status-live { background: rgba(0,255,136,0.15); color: var(--success); }
-        .status-not_verified { background: rgba(255,209,102,0.15); color: var(--warning); }
-        .status-not_implemented, .status-not_configured { background: rgba(239,71,111,0.15); color: var(--danger); }
+        .status-live { background: rgba(0,255,136,0.12); color: var(--success); }
+        .status-not_verified { background: rgba(255,209,102,0.12); color: var(--warning); }
+        .status-not_implemented, .status-not_configured { background: rgba(239,71,111,0.12); color: var(--danger); }
 
-        .chat-log { max-height: 320px; overflow-y: auto; background: rgba(0,0,0,0.25); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-        .chat-msg { margin-bottom: 12px; font-size: 13px; line-height: 1.5; }
+        .chat-log { max-height: 320px; overflow-y: auto; background: rgba(0,0,0,0.20); border: 1px solid rgba(0,180,216,0.12); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+        .chat-msg { margin-bottom: 12px; font-size: 13px; line-height: 1.55; }
         .chat-msg.user { color: var(--secondary); }
         .chat-msg.assistant { color: #E8EDF5; }
         .chat-msg .meta { font-size: 10px; color: #8A99B0; font-family: monospace; margin-top: 4px; }
-        .attest-box { background: rgba(0,180,216,0.08); border: 1px solid var(--glass-border); border-radius: 10px; padding: 10px; font-family: monospace; font-size: 10px; color: #8A99B0; margin-top: 8px; word-break: break-all; }
+        .attest-box { background: rgba(0,180,216,0.06); border: 1px solid rgba(0,180,216,0.18); border-radius: 10px; padding: 10px; font-family: monospace; font-size: 10px; color: #8A99B0; margin-top: 8px; word-break: break-all; }
 
-        .footer { margin-top: 40px; padding: 20px 0; border-top: 1px solid var(--glass-border); display: flex; flex-direction: column; align-items: center; gap: 20px; background: rgba(5,8,15,0.8); border-radius: 60px; }
+        .ledger-list { max-height: 300px; overflow-y: auto; margin-top: 12px; font-family: monospace; font-size: 10px; padding-right: 4px; }
+        .ledger-item { background: rgba(0,0,0,0.20); border: 1px solid rgba(0,180,216,0.10); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+        .ledger-item strong { color: var(--secondary); }
+
+        .footer { margin-top: 40px; padding: 20px 0; border-top: 1px solid rgba(0,180,216,0.16); display: flex; flex-direction: column; align-items: center; gap: 20px; background: rgba(4,8,14,0.55); backdrop-filter: blur(14px); border-radius: 60px; }
         .footer-logos { display: flex; justify-content: center; align-items: center; gap: 30px; flex-wrap: wrap; }
-        .footer-logos img { height: 40px; width: auto; opacity: 0.8; transition: all 0.3s; }
+        .footer-logos img { height: 40px; width: auto; opacity: 0.78; transition: all 0.3s; }
         .footer-logos img:hover { opacity: 1; transform: scale(1.05); }
         .footer-text { text-align: center; font-size: 10px; color: #8A99B0; font-family: monospace; line-height: 1.8; }
         .footer-text .highlight { color: var(--secondary); }
@@ -109,7 +133,7 @@
             <img src="https://iili.io/COoSb7n.png" alt="Tensora" class="header-logo">
             <div class="header-text">
                 <div class="tensora-logo">TENSORA</div>
-                <div class="tensora-tagline">QUANTUM-INSPIRED DRUG DISCOVERY · MEASURED TRUST · v2.1.0</div>
+                <div class="tensora-tagline">QUANTUM-INSPIRED DRUG DISCOVERY · MEASURED TRUST · v2.2.0</div>
                 <div class="quantum-badge" id="quantumBadge">⚛️ CHSH — unmeasured · SA 2026/05142</div>
             </div>
         </div>
@@ -149,8 +173,34 @@
             </div>
         </div>
 
+        <!-- PHASE 2: DOCKING WORKBENCH -->
+        <div class="glass-card" id="dockingCard">
+            <div class="card-header"><i class="fas fa-flask-vial"></i><h3>4. Docking Workbench (Phase 2)</h3></div>
+            <div class="two-column">
+                <div>
+                    <div class="form-group"><label>Ligand SMILES</label><input id="dockLigand" value="CN(C)C(=N)N=C(N)N"></div>
+                    <div class="form-group"><label>Receptor PDB ID</label><input id="dockReceptor" value="1CRN"></div>
+                    <button class="btn-quantum" id="prepareDockBtn"><i class="fas fa-wand-magic-sparkles"></i> 1. Prepare Ligand + Box</button>
+                    <div class="honesty-note" id="prepareStatus">Not prepared yet.</div>
+                </div>
+                <div>
+                    <div id="dockSummary" class="result-card" style="font-size:12px;">No docking run yet.</div>
+                </div>
+            </div>
+            <div id="dockViewer" class="viewer-3d" style="height:420px;"></div>
+            <div class="honesty-note">Receptor PDB loaded directly from RCSB; ligand PDBQT generated by RDKit ETKDG + MMFF. Vina scores are estimates, not experimental ΔG.</div>
+        </div>
+
+        <!-- PHASE 2: ATTESTATION LEDGER -->
         <div class="glass-card">
-            <div class="card-header"><i class="fas fa-comments"></i><h3>4. TENSORA Research Chat (Luvuno v6.1)</h3></div>
+            <div class="card-header"><i class="fas fa-link"></i><h3>5. Attestation Ledger (Hash-Chained)</h3></div>
+            <div id="ledgerSummary" class="result-card" style="font-size:12px;">Loading…</div>
+            <div id="ledgerList" class="ledger-list"></div>
+            <div class="honesty-note">Every chat, docking run, and prepare event is appended with prev_digest → chain_digest. Merkle root aggregates all entries.</div>
+        </div>
+
+        <div class="glass-card">
+            <div class="card-header"><i class="fas fa-comments"></i><h3>6. TENSORA Research Chat (Luvuno v6.1)</h3></div>
             <div class="chat-log" id="chatLog">
                 <div class="chat-msg assistant">Ask TENSORA about RDKit, docking, or molecular fingerprints.</div>
             </div>
@@ -160,7 +210,7 @@
         </div>
 
         <div class="glass-card">
-            <div class="card-header"><i class="fas fa-shield-halved"></i><h3>5. Capability Status (live from backend)</h3></div>
+            <div class="card-header"><i class="fas fa-shield-halved"></i><h3>7. Capability Status (live from backend)</h3></div>
             <div class="capability-grid" id="capabilityGrid">
                 <div class="capability-card"><div class="capability-name">Loading capabilities…</div></div>
             </div>
@@ -168,12 +218,12 @@
         </div>
 
         <div class="glass-card">
-            <div class="card-header"><i class="fas fa-database"></i><h3>6. Drug Catalogue (18 Known Compounds)</h3></div>
+            <div class="card-header"><i class="fas fa-database"></i><h3>8. Drug Catalogue (18 Known Compounds)</h3></div>
             <div class="drug-library" id="drugLibrary"></div>
         </div>
 
         <div class="glass-card">
-            <div class="card-header"><i class="fas fa-atom"></i><h3>7. Quantum Verification Status</h3></div>
+            <div class="card-header"><i class="fas fa-atom"></i><h3>9. Quantum Verification Status</h3></div>
             <div id="quantumPanel" class="result-card">
                 <div style="text-align: center; color: #8A99B0;">Loading quantum status…</div>
             </div>
@@ -190,8 +240,8 @@
                 <img src="https://i.postimg.cc/QtyvGF3B/Quantum-AI-image-logo-removebg-preview.png" alt="Quantum AI">
             </div>
             <div class="footer-text">
-                <span class="highlight">⚛️ CHSH unmeasured · MPS not implemented · RDKit + AutoDock Vina live</span><br>
-                © 2026 Tensora v2.1.0 · Powered by MindTech Industries · South African Patent 2026/05142<br>
+                <span class="highlight">⚛️ CHSH unmeasured · MPS not implemented · RDKit + AutoDock Vina live · Hash-chained ledger live</span><br>
+                © 2026 Tensora v2.2.0 · Powered by MindTech Industries · South African Patent 2026/05142<br>
                 Measured trust · ENSafrica Matter 0564929
             </div>
         </div>
@@ -199,7 +249,7 @@
 
     <script>
         const API_BASE = 'https://moleculemind-backend-q67e.onrender.com';
-        const TENSORA_API_KEY = ''; // set if TENSORA_API_KEY is configured on Render
+        const TENSORA_API_KEY = '';
 
         function authHeaders(extra = {}) {
             const h = { ...extra };
@@ -406,6 +456,7 @@
                 displayResult(await response.json());
                 document.getElementById('moleculesProcessed').innerText =
                     parseInt(document.getElementById('moleculesProcessed').innerText) + 1;
+                loadLedger();
             } catch (error) {
                 document.getElementById('resultsArea').innerHTML = `
                     <div class="result-card" style="border-color: var(--danger);">
@@ -477,8 +528,9 @@
                     <div class="chat-msg assistant">
                         <strong>TENSORA:</strong> ${(result.reply || 'No reply').replace(/\n/g, '<br>')}
                         <div class="meta">provider: ${result.provider || 'unknown'} · intel: ${tel.intel_boost || 'inactive'} · quantum: ${tel.quantum_status || 'NOT_VERIFIED'} · chsh_s: ${tel.chsh_s === null ? 'unmeasured' : tel.chsh_s}</div>
-                        <div class="attest-box">attestation · prompt_digest: ${att.prompt_digest || 'n/a'}<br>reply_digest: ${att.gateway_reply_digest || 'n/a'}<br>timestamp: ${att.timestamp || 'n/a'}</div>
+                        <div class="attest-box">ledger_id: ${att.ledger_id ?? 'n/a'} · prompt_digest: ${att.prompt_digest || 'n/a'}<br>chain_digest: ${att.chain_digest || 'n/a'}<br>timestamp: ${att.timestamp || 'n/a'}</div>
                     </div>`);
+                loadLedger();
             } catch (e) {
                 log.insertAdjacentHTML('beforeend', `<div class="chat-msg assistant" style="color:var(--danger);"><strong>Error:</strong> ${e.message}</div>`);
             } finally {
@@ -488,6 +540,78 @@
             }
         }
 
+        // ===== PHASE 2: DOCKING WORKBENCH =====
+        let preparedDock = null;
+
+        async function prepareDock() {
+            const ligand = document.getElementById('dockLigand').value.trim();
+            const receptor = document.getElementById('dockReceptor').value.trim();
+            const status = document.getElementById('prepareStatus');
+            status.innerHTML = '<i class="fas fa-spinner spinner"></i> Preparing…';
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/docking/prepare`, {
+                    method: 'POST',
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ ligand_smiles: ligand, receptor_pdb_id: receptor })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                preparedDock = data;
+                status.innerHTML = `✅ Prepared. Box: ${JSON.stringify(data.suggested_box?.size)} · attestation #${data.attestation_id}`;
+                document.getElementById('dockSummary').innerHTML =
+                    `<strong>Prepared</strong><br>Ligand PDBQT: ${data.ligand_pdbqt.split('\n').length} lines<br>Box center: ${JSON.stringify(data.suggested_box?.center)}<br>chain: ${data.chain_digest?.slice(0,16)}…`;
+                renderDockViewer(receptor, data.ligand_pdbqt);
+                loadLedger();
+            } catch (e) {
+                status.innerHTML = `❌ ${e.message}`;
+            }
+        }
+
+        function renderDockViewer(pdbId, ligandPdbqt) {
+            const el = document.getElementById('dockViewer');
+            el.innerHTML = '';
+            (async () => {
+                try {
+                    const pdbRes = await fetch(`https://files.rcsb.org/download/${pdbId}.pdb`);
+                    const pdb = await pdbRes.text();
+                    const viewer = $3Dmol.createViewer(el, { backgroundColor: 'rgba(0,0,0,0)' });
+                    viewer.addModel(pdb, 'pdb');
+                    viewer.setStyle({}, { cartoon: { color: 'spectrum', opacity: 0.85 } });
+                    if (ligandPdbqt) {
+                        viewer.addModel(ligandPdbqt, 'pdbqt');
+                        viewer.setStyle({ model: 1 }, { stick: { radius: 0.2, colorscheme: 'cyanCarbon' } });
+                    }
+                    viewer.zoomTo();
+                    viewer.render();
+                } catch (e) {
+                    el.innerHTML = `<div style="color:#8A99B0;padding:12px;">Viewer error: ${e.message}</div>`;
+                }
+            })();
+        }
+
+        // ===== PHASE 2: LEDGER =====
+        async function loadLedger() {
+            try {
+                const [recent, merkle] = await Promise.all([
+                    fetch(`${API_BASE}/api/v1/ledger/recent?limit=15`).then(r => r.json()),
+                    fetch(`${API_BASE}/api/v1/ledger/merkle`).then(r => r.json())
+                ]);
+                document.getElementById('ledgerSummary').innerHTML =
+                    `<strong>Merkle root</strong>: <span style="word-break:break-all;">${merkle.merkle_root}</span><br>` +
+                    `<strong>Entries</strong>: ${merkle.count}`;
+                const list = document.getElementById('ledgerList');
+                list.innerHTML = (recent.records || []).map(r => `
+                    <div class="ledger-item">
+                        <strong>#${r.id} ${r.event_type}</strong> · ${r.timestamp}<br>
+                        payload: ${r.payload_digest.slice(0,16)}…<br>
+                        chain: ${r.chain_digest.slice(0,16)}… (prev ${r.prev_digest.slice(0,8)}…)
+                    </div>`).join('') || '<div style="color:#8A99B0;">No records yet.</div>';
+            } catch (e) {
+                document.getElementById('ledgerSummary').innerHTML = `<span style="color:var(--danger);">Ledger error: ${e.message}</span>`;
+            }
+        }
+
+        // ===== INIT =====
         renderDrugLibrary();
         renderMoleculeRDKit(document.getElementById('targetSmiles').value, 'targetViz');
         renderMoleculeRDKit(document.getElementById('drugSmiles').value, 'drugViz');
@@ -495,23 +619,26 @@
         renderProtein3D(document.getElementById('pdbId').value, 'proteinViewer');
         loadCapabilities();
         loadQuantumPanel();
+        loadLedger();
+        setInterval(loadLedger, 15000);
         document.getElementById('predictBtn').addEventListener('click', predictBinding);
         document.getElementById('chatBtn').addEventListener('click', askTensora);
+        document.getElementById('prepareDockBtn').addEventListener('click', prepareDock);
 
         particlesJS('particles-js', {
             particles: {
-                number: { value: 55, density: { enable: true, value_area: 1000 } },
+                number: { value: 45, density: { enable: true, value_area: 1000 } },
                 color: { value: ["#00B4D8", "#00F5D4", "#8A2BE2"] },
                 shape: { type: "circle" },
-                opacity: { value: 0.2, random: true, anim: { enable: true, speed: 0.5, opacity_min: 0.05 } },
-                size: { value: 2.5, random: true, anim: { enable: true, speed: 1, size_min: 0.5 } },
-                line_linked: { enable: true, distance: 150, color: "#00B4D8", opacity: 0.08, width: 0.8 },
-                move: { enable: true, speed: 0.8, direction: "none", random: true }
+                opacity: { value: 0.18, random: true, anim: { enable: true, speed: 0.4, opacity_min: 0.04 } },
+                size: { value: 2.2, random: true, anim: { enable: true, speed: 0.9, size_min: 0.4 } },
+                line_linked: { enable: true, distance: 150, color: "#00B4D8", opacity: 0.07, width: 0.7 },
+                move: { enable: true, speed: 0.6, direction: "none", random: true }
             },
             interactivity: { events: { onhover: { enable: true, mode: "repulse" } } }
         });
 
-        console.log('🧬 Tensora v2.1.0 | Measured Trust | Backend:', API_BASE);
+        console.log('🧬 Tensora v2.2.0 | Phase 2 | Backend:', API_BASE);
     </script>
 </body>
 </html>
