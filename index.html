@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Tensora v2.2.0 | Measured Trust · Docking Workbench · Attestation Ledger</title>
+    <title>Tensora v3.1.2 | Measured Trust · DMRG · CHSH Simulator · Ledger</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -64,6 +64,7 @@
         .btn-quantum { background: linear-gradient(135deg, var(--quantum), var(--primary)); border: none; padding: 14px; border-radius: 40px; color: white; font-weight: 600; cursor: pointer; width: 100%; transition: all 0.3s; box-shadow: 0 6px 18px rgba(138,43,226,0.25); }
         .btn-quantum:hover { transform: translateY(-2px); box-shadow: 0 10px 26px var(--quantum-glow); }
         .btn-quantum:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-quantum.alt { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #070B12; }
 
         .result-card { background: linear-gradient(135deg, rgba(0,180,216,0.08), rgba(138,43,226,0.04)); border: 1px solid rgba(0,180,216,0.14); border-radius: 20px; padding: 20px; margin-top: 20px; }
         .similarity-bar { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin: 10px 0; }
@@ -74,15 +75,7 @@
         .molecule-viz .fallback-atoms { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
         .atom { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; background: rgba(0,180,216,0.15); border: 1px solid var(--glass-border); }
 
-        .viewer-3d {
-            width: 100%; height: 300px;
-            background: rgba(0, 0, 0, 0.22);
-            border: 1px solid rgba(0, 180, 216, 0.16);
-            border-radius: 16px;
-            margin: 15px 0;
-            position: relative;
-            overflow: hidden;
-        }
+        .viewer-3d { width: 100%; height: 300px; background: rgba(0,0,0,0.22); border: 1px solid rgba(0,180,216,0.16); border-radius: 16px; margin: 15px 0; position: relative; overflow: hidden; }
         .viewer-3d > div, .viewer-3d canvas { background: transparent !important; }
 
         .drug-library { max-height: 300px; overflow-y: auto; padding-right: 4px; }
@@ -121,6 +114,7 @@
         .spinner { display: inline-block; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .honesty-note { font-size: 10px; color: #8A99B0; font-family: monospace; text-align: center; margin-top: 10px; line-height: 1.6; }
+        .row-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
         @media (max-width: 900px) { .two-column { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(3, 1fr); } .tensora-header { flex-direction: column; } .header-logo { height: 55px; } }
         @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .footer-logos { gap: 16px; } .footer-logos img { height: 28px; } }
@@ -133,17 +127,35 @@
             <img src="https://iili.io/COoSb7n.png" alt="Tensora" class="header-logo">
             <div class="header-text">
                 <div class="tensora-logo">TENSORA</div>
-                <div class="tensora-tagline">QUANTUM-INSPIRED DRUG DISCOVERY · MEASURED TRUST · v2.2.0</div>
+                <div class="tensora-tagline">QUANTUM-INSPIRED DRUG DISCOVERY · MEASURED TRUST · v3.1.2</div>
                 <div class="quantum-badge" id="quantumBadge">⚛️ CHSH — unmeasured · SA 2026/05142</div>
+            </div>
+        </div>
+
+        <!-- EXPORT BAR -->
+        <div class="glass-card" style="padding:14px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div style="font-size:12px; color:#8A99B0; font-family:monospace;">
+                <i class="fas fa-file-export" style="color:var(--primary);"></i>
+                Ledger-anchored audit export — patent, provenance, CHSH, DMRG, Merkle root
+            </div>
+            <div class="row-actions">
+                <a class="btn-quantum alt" id="exportMdBtn" style="width:auto; padding:10px 18px; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;"
+                   href="https://tensora-backend-2.onrender.com/api/v1/ledger/export.md" target="_blank" download>
+                    <i class="fas fa-file-code"></i> Export Markdown
+                </a>
+                <a class="btn-quantum alt" id="exportPdfBtn" style="width:auto; padding:10px 18px; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;"
+                   href="https://tensora-backend-2.onrender.com/api/v1/ledger/export.pdf" target="_blank" download>
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </a>
             </div>
         </div>
 
         <div class="stats-grid">
             <div class="stat-card"><div class="stat-value" id="moleculesProcessed">0</div><div class="stat-label">Molecules Processed</div></div>
             <div class="stat-card"><div class="stat-value" id="activeCompounds">18</div><div class="stat-label">Catalogue Compounds</div></div>
-            <div class="stat-card"><div class="stat-value unmeasured" id="mpsBondDim">—</div><div class="stat-label">MPS Bond Dim (n/i)</div></div>
-            <div class="stat-card"><div class="stat-value unmeasured" id="quantumAccuracy">—</div><div class="stat-label">Quantum Correlation (unmeasured)</div></div>
-            <div class="stat-card"><div class="stat-value unmeasured" id="chshValue">—</div><div class="stat-label">CHSH S (unmeasured)</div></div>
+            <div class="stat-card"><div class="stat-value unmeasured" id="mpsBondDim">—</div><div class="stat-label">MPS Bond Dim (run DMRG)</div></div>
+            <div class="stat-card"><div class="stat-value unmeasured" id="quantumAccuracy">—</div><div class="stat-label">CHSH Correlation (run sim)</div></div>
+            <div class="stat-card"><div class="stat-value unmeasured" id="chshValue">—</div><div class="stat-label">CHSH S (run sim)</div></div>
         </div>
 
         <div class="two-column">
@@ -173,9 +185,27 @@
             </div>
         </div>
 
-        <!-- PHASE 2: DOCKING WORKBENCH -->
+        <!-- DMRG-CLASSICAL -->
+        <div class="glass-card">
+            <div class="card-header"><i class="fas fa-project-diagram"></i><h3>4. DMRG-Classical (Small Active Space · v3.1.2)</h3></div>
+            <div class="two-column">
+                <div>
+                    <div class="form-group"><label>n_orbitals (L)</label><input id="dmrgL" value="4" type="number" min="2" max="8"></div>
+                    <div class="form-group"><label>n_electrons (N)</label><input id="dmrgN" value="2" type="number" min="1" max="8"></div>
+                    <div class="form-group"><label>bond_dim</label><input id="dmrgBond" value="16" type="number" min="4" max="64"></div>
+                    <div class="form-group"><label>hopping (t)</label><input id="dmrgT" value="1.0" type="number" step="0.1" min="0.1" max="5.0"></div>
+                    <button class="btn-quantum" id="runDmrgBtn"><i class="fas fa-cogs"></i> Run DMRG (Lanczos, classical)</button>
+                    <div class="honesty-note">Real DMRG-style variational ground-state solver. Not quantum hardware.</div>
+                </div>
+                <div>
+                    <div id="dmrgResult" class="result-card" style="font-size:12px;">No DMRG run yet. Expected E<sub>0</sub> for L=4, N=2, t=1.0 is −√5 ≈ −2.236068.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DOCKING WORKBENCH -->
         <div class="glass-card" id="dockingCard">
-            <div class="card-header"><i class="fas fa-flask-vial"></i><h3>4. Docking Workbench (Phase 2)</h3></div>
+            <div class="card-header"><i class="fas fa-flask-vial"></i><h3>5. Docking Workbench (Prepared; Vina Not Configured Yet)</h3></div>
             <div class="two-column">
                 <div>
                     <div class="form-group"><label>Ligand SMILES</label><input id="dockLigand" value="CN(C)C(=N)N=C(N)N"></div>
@@ -188,21 +218,21 @@
                 </div>
             </div>
             <div id="dockViewer" class="viewer-3d" style="height:420px;"></div>
-            <div class="honesty-note">Receptor PDB loaded directly from RCSB; ligand PDBQT generated by RDKit ETKDG + MMFF. Vina scores are estimates, not experimental ΔG.</div>
+            <div class="honesty-note">Receptor PDB loaded directly from RCSB; ligand PDBQT from RDKit ETKDG + MMFF + Gasteiger/AD4. AutoDock Vina docking returns 503 NOT_CONFIGURED in the current deploy (Docker runtime pending).</div>
         </div>
 
-        <!-- PHASE 2: ATTESTATION LEDGER -->
+        <!-- ATTESTATION LEDGER -->
         <div class="glass-card">
-            <div class="card-header"><i class="fas fa-link"></i><h3>5. Attestation Ledger (Hash-Chained)</h3></div>
+            <div class="card-header"><i class="fas fa-link"></i><h3>6. Attestation Ledger (Hash-Chained)</h3></div>
             <div id="ledgerSummary" class="result-card" style="font-size:12px;">Loading…</div>
             <div id="ledgerList" class="ledger-list"></div>
-            <div class="honesty-note">Every chat, docking run, and prepare event is appended with prev_digest → chain_digest. Merkle root aggregates all entries.</div>
+            <div class="honesty-note">Every chat, DMRG, CHSH simulator run, and prepare event is appended with prev_digest → chain_digest. Merkle root aggregates all entries.</div>
         </div>
 
         <div class="glass-card">
-            <div class="card-header"><i class="fas fa-comments"></i><h3>6. TENSORA Research Chat (Luvuno v6.1)</h3></div>
+            <div class="card-header"><i class="fas fa-comments"></i><h3>7. TENSORA Research Chat (Luvuno v6.1)</h3></div>
             <div class="chat-log" id="chatLog">
-                <div class="chat-msg assistant">Ask TENSORA about RDKit, docking, or molecular fingerprints.</div>
+                <div class="chat-msg assistant">Ask TENSORA about RDKit, docking, DMRG, or molecular fingerprints.</div>
             </div>
             <div class="form-group"><textarea id="chatPrompt" placeholder="e.g., Explain how RDKit fingerprints work."></textarea></div>
             <button class="btn-quantum" id="chatBtn"><i class="fas fa-paper-plane"></i> Ask TENSORA</button>
@@ -210,7 +240,7 @@
         </div>
 
         <div class="glass-card">
-            <div class="card-header"><i class="fas fa-shield-halved"></i><h3>7. Capability Status (live from backend)</h3></div>
+            <div class="card-header"><i class="fas fa-shield-halved"></i><h3>8. Capability Status (live from backend)</h3></div>
             <div class="capability-grid" id="capabilityGrid">
                 <div class="capability-card"><div class="capability-name">Loading capabilities…</div></div>
             </div>
@@ -218,16 +248,19 @@
         </div>
 
         <div class="glass-card">
-            <div class="card-header"><i class="fas fa-database"></i><h3>8. Drug Catalogue (18 Known Compounds)</h3></div>
+            <div class="card-header"><i class="fas fa-database"></i><h3>9. Drug Catalogue (18 Known Compounds)</h3></div>
             <div class="drug-library" id="drugLibrary"></div>
         </div>
 
         <div class="glass-card">
-            <div class="card-header"><i class="fas fa-atom"></i><h3>9. Quantum Verification Status</h3></div>
+            <div class="card-header"><i class="fas fa-atom"></i><h3>10. Quantum Verification Status</h3></div>
             <div id="quantumPanel" class="result-card">
                 <div style="text-align: center; color: #8A99B0;">Loading quantum status…</div>
             </div>
-            <div class="honesty-note">Per SA 2026/05142 "measured trust": no CHSH value is displayed unless measured with a retrievable job_id.</div>
+            <div style="margin-top:14px;">
+                <button class="btn-quantum" id="runChshBtn"><i class="fas fa-atom"></i> Run CHSH Simulator (honest, not hardware)</button>
+            </div>
+            <div class="honesty-note">Per SA 2026/05142 "measured trust": no CHSH value is displayed unless measured. hardware_verified flips to true only when a 4-setting IBM hardware run is recorded.</div>
         </div>
 
         <div class="footer">
@@ -240,16 +273,17 @@
                 <img src="https://i.postimg.cc/QtyvGF3B/Quantum-AI-image-logo-removebg-preview.png" alt="Quantum AI">
             </div>
             <div class="footer-text">
-                <span class="highlight">⚛️ CHSH unmeasured · MPS not implemented · RDKit + AutoDock Vina live · Hash-chained ledger live</span><br>
-                © 2026 Tensora v2.2.0 · Powered by MindTech Industries · South African Patent 2026/05142<br>
-                Measured trust · ENSafrica Matter 0564929
+                <span class="highlight">⚛️ CHSH simulator live · DMRG-classical live · RDKit live · Hash-chained ledger live · Vina pending</span><br>
+                © 2026 Tensora v3.1.2 · Powered by MindTech Industries · South African Patent 2026/05142<br>
+                Measured trust · ENSafrica P4240ZA00/AB/mj
             </div>
         </div>
     </div>
 
     <script>
-        const API_BASE = 'https://moleculemind-backend-q67e.onrender.com';
-        const TENSORA_API_KEY = '';
+        // ==== CONNECTED TO tensora-backend-2 ====
+        const API_BASE = 'https://tensora-backend-2.onrender.com';
+        const TENSORA_API_KEY = ''; // set if TENSORA_API_KEY is configured on Render
 
         function authHeaders(extra = {}) {
             const h = { ...extra };
@@ -372,15 +406,17 @@
         }
 
         function badgeClass(status) {
-            if (status === true || status === 'LIVE_MEASURED') return 'live';
-            if (status === 'not_configured' || status === 'NOT_VERIFIED') return 'not-verified';
+            if (status === true || status === 'LIVE_MEASURED' || status === 'available') return 'live';
+            if (status === 'not_configured' || status === 'NOT_VERIFIED' || status === 'not_configured') return 'not-verified';
             return 'not-implemented';
         }
         function badgeText(status) {
             if (status === true) return 'LIVE';
-            if (status === 'not_configured') return 'NOT CONFIGURED';
-            if (status === 'not_implemented') return 'NOT IMPLEMENTED';
+            if (status === 'available') return 'AVAILABLE';
+            if (status === 'not_configured' || status === 'NOT_CONFIGURED') return 'NOT CONFIGURED';
+            if (status === 'not_implemented' || status === 'NOT_IMPLEMENTED') return 'NOT IMPLEMENTED';
             if (status === 'NOT_VERIFIED') return 'NOT VERIFIED';
+            if (String(status).startsWith('implemented')) return 'IMPLEMENTED';
             return String(status).toUpperCase();
         }
         async function loadCapabilities() {
@@ -390,14 +426,17 @@
                 const caps = root.scientific_capabilities || {};
                 const entries = [
                     ['RDKit chemistry engine', caps.rdkit],
+                    ['Gasteiger/AD4 PDBQT prep', caps.gasteiger_ad4_pdbqt],
+                    ['Receptor Gasteiger/AD4 prep', caps.receptor_gasteiger_ad4_prep],
                     ['AutoDock Vina docking', caps.autodock_vina],
+                    ['CHSH simulator', caps.chsh_simulator],
                     ['MPS tensor network', caps.mps_tensor_network],
                     ['Quantum hardware verification', caps.quantum_hardware_verification],
                 ];
                 grid.innerHTML = entries.map(([name, status]) => `
                     <div class="capability-card ${badgeClass(status)}">
                         <div class="capability-name">${name}</div>
-                        <span class="capability-status status-${String(status).replace(' ','_')}">${badgeText(status)}</span>
+                        <span class="capability-status status-${String(status).replace(/[^a-z0-9_]/gi,'_')}">${badgeText(status)}</span>
                     </div>
                 `).join('');
             } catch (e) {
@@ -410,6 +449,9 @@
             try {
                 const qs = await fetch(`${API_BASE}/api/quantum/status`).then(r => r.json());
                 const chsh = await fetch(`${API_BASE}/api/v1/verify/chsh`).then(r => r.json());
+                const isSim = chsh.status === 'SIMULATOR_MEASURED';
+                const sDisplay = (chsh.S === null || chsh.S === undefined) ? 'unmeasured' : chsh.S;
+                const errDisplay = (chsh.S_error === null || chsh.S_error === undefined) ? '' : ` ± ${chsh.S_error}`;
                 panel.innerHTML = `
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
                         <div>
@@ -421,8 +463,9 @@
                         </div>
                         <div>
                             <div style="font-size:11px;color:#8A99B0;">/api/v1/verify/chsh</div>
-                            <div style="font-size:20px;font-weight:800;color:var(--warning);">${chsh.status}</div>
-                            <div style="font-size:11px;margin-top:6px;">hardware_verified: <strong>${chsh.hardware_verified}</strong></div>
+                            <div style="font-size:20px;font-weight:800;color:${isSim ? 'var(--warning)' : 'var(--warning)'};">${chsh.status}</div>
+                            <div style="font-size:11px;margin-top:6px;">CHSH S: <strong>${sDisplay}${errDisplay}</strong></div>
+                            <div style="font-size:11px;">hardware_verified: <strong>${chsh.hardware_verified}</strong></div>
                             <div style="font-size:11px;">job_id: <strong>${chsh.job_id === null ? 'none configured' : chsh.job_id}</strong></div>
                             <div style="font-size:11px;">backend: <strong>${chsh.backend === null ? 'none' : chsh.backend}</strong></div>
                         </div>
@@ -540,7 +583,76 @@
             }
         }
 
-        // ===== PHASE 2: DOCKING WORKBENCH =====
+        // ===== DMRG-CLASSICAL =====
+        async function runDmrg() {
+            const L = parseInt(document.getElementById('dmrgL').value);
+            const N = parseInt(document.getElementById('dmrgN').value);
+            const bond = parseInt(document.getElementById('dmrgBond').value);
+            const t = parseFloat(document.getElementById('dmrgT').value);
+            const btn = document.getElementById('runDmrgBtn');
+            const original = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner spinner"></i> Running DMRG…';
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/chemistry/dmrg`, {
+                    method: 'POST',
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ n_orbitals: L, n_electrons: N, bond_dim: bond, hopping: t, n_sweeps: 6 })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                document.getElementById('dmrgResult').innerHTML =
+                    `<strong>${data.status}</strong><br>` +
+                    `method: ${data.method}<br>` +
+                    `E<sub>0</sub> = <strong>${data.energy_ground_state}</strong> ${data.energy_units}<br>` +
+                    `bond_dimension: ${data.bond_dimension}<br>` +
+                    `truncation_error: ${data.truncation_error}<br>` +
+                    `iterations: ${data.iterations}<br>` +
+                    `hardware_verified: ${data.hardware_verified}<br>` +
+                    `chain: ${data.chain_digest?.slice(0,16)}…`;
+                document.getElementById('mpsBondDim').innerText = data.bond_dimension;
+                document.getElementById('mpsBondDim').classList.remove('unmeasured');
+                loadLedger();
+            } catch (e) {
+                document.getElementById('dmrgResult').innerHTML = `<span style="color:var(--danger);">DMRG error: ${e.message}</span>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = original;
+            }
+        }
+
+        // ===== CHSH SIMULATOR =====
+        async function runChsh() {
+            const btn = document.getElementById('runChshBtn');
+            const original = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner spinner"></i> Running CHSH simulator…';
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/verify/chsh/run`, {
+                    method: 'POST',
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ mode: 'simulator', shots: 1024 })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const chshEl = document.getElementById('chshValue');
+                const corrEl = document.getElementById('quantumAccuracy');
+                chshEl.innerText = data.S;
+                chshEl.classList.remove('unmeasured');
+                corrEl.innerText = 'n/a'; // correlation not reported separately on simulator; keep honest
+                document.getElementById('quantumBadge').textContent =
+                    `⚛️ CHSH S=${data.S}±${data.S_error} (simulator) · SA 2026/05142`;
+                await loadQuantumPanel();
+                loadLedger();
+            } catch (e) {
+                alert(`CHSH simulator error: ${e.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = original;
+            }
+        }
+
+        // ===== DOCKING WORKBENCH =====
         let preparedDock = null;
 
         async function prepareDock() {
@@ -589,7 +701,7 @@
             })();
         }
 
-        // ===== PHASE 2: LEDGER =====
+        // ===== LEDGER =====
         async function loadLedger() {
             try {
                 const [recent, merkle] = await Promise.all([
@@ -624,6 +736,8 @@
         document.getElementById('predictBtn').addEventListener('click', predictBinding);
         document.getElementById('chatBtn').addEventListener('click', askTensora);
         document.getElementById('prepareDockBtn').addEventListener('click', prepareDock);
+        document.getElementById('runDmrgBtn').addEventListener('click', runDmrg);
+        document.getElementById('runChshBtn').addEventListener('click', runChsh);
 
         particlesJS('particles-js', {
             particles: {
@@ -638,7 +752,7 @@
             interactivity: { events: { onhover: { enable: true, mode: "repulse" } } }
         });
 
-        console.log('🧬 Tensora v2.2.0 | Phase 2 | Backend:', API_BASE);
+        console.log('🧬 Tensora v3.1.2 | Backend:', API_BASE);
     </script>
 </body>
 </html>
