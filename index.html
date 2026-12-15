@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Tensora v3.2.0 | Measured Trust · DMRG · CHSH · Job Export</title>
+    <title>Tensora v3.2.1 | Measured Trust · DMRG · CHSH · Job Export</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -33,6 +33,19 @@
         }
         #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.45; }
         .container { max-width: 1400px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+        /* ===== Backend status banner ===== */
+        .status-banner {
+            background: rgba(0,180,216,0.08); border: 1px solid rgba(0,180,216,0.25);
+            border-radius: 14px; padding: 10px 16px; margin-bottom: 15px;
+            font-family: monospace; font-size: 11px; color: #8A99B0;
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        }
+        .status-banner.ok { border-color: rgba(0,255,136,0.3); color: var(--success); }
+        .status-banner.err { border-color: rgba(239,71,111,0.4); color: var(--danger); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+        .status-banner.ok .status-dot { background: var(--success); }
+        .status-banner.err .status-dot { background: var(--danger); }
 
         .tensora-header { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 20px 0 15px; flex-wrap: wrap; text-align: center; }
         .header-logo { height: 70px; width: auto; filter: drop-shadow(0 0 18px rgba(0,180,216,0.25)); transition: transform 0.3s; }
@@ -70,10 +83,36 @@
         .similarity-bar { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin: 10px 0; }
         .similarity-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); width: 0%; border-radius: 4px; transition: width 0.5s ease; }
 
-        .molecule-viz { display: flex; justify-content: center; align-items: center; min-height: 140px; padding: 12px; background: rgba(0,0,0,0.18); border: 1px solid rgba(0,180,216,0.14); border-radius: 16px; margin: 15px 0; overflow: hidden; }
-        .molecule-viz svg { max-width: 100%; height: auto; display: block; background: transparent !important; }
-        .molecule-viz .fallback-atoms { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-        .atom { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; background: rgba(0,180,216,0.15); border: 1px solid var(--glass-border); }
+        /* ===== Molecule viz FIXED: visible background, visible fallback ===== */
+        .molecule-viz {
+            display: flex; justify-content: center; align-items: center;
+            min-height: 140px; padding: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(0, 180, 216, 0.25);
+            border-radius: 16px; margin: 15px 0; overflow: hidden;
+            position: relative;
+        }
+        .molecule-viz svg { max-width: 100%; height: auto; display: block; }
+        .molecule-viz .fallback-atoms { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; padding: 8px; }
+        .molecule-viz .atom {
+            width: 34px; height: 34px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: bold;
+            background: rgba(0, 180, 216, 0.35);
+            border: 1px solid rgba(0, 180, 216, 0.6);
+            color: #FFFFFF;
+        }
+        .molecule-viz .atom.bonded {
+            background: linear-gradient(135deg, rgba(0, 180, 216, 0.6), rgba(138, 43, 226, 0.6));
+            border-color: rgba(138, 43, 226, 0.9);
+        }
+        .molecule-viz .fallback-label {
+            width: 100%; text-align: center; font-size: 9px;
+            color: var(--warning); margin-top: 8px; font-family: monospace;
+        }
+        .molecule-viz .loading-state {
+            color: #8A99B0; font-size: 11px; font-family: monospace;
+        }
 
         .viewer-3d { width: 100%; height: 300px; background: rgba(0,0,0,0.22); border: 1px solid rgba(0,180,216,0.16); border-radius: 16px; margin: 15px 0; position: relative; overflow: hidden; }
         .viewer-3d > div, .viewer-3d canvas { background: transparent !important; }
@@ -128,9 +167,15 @@
             <img src="https://iili.io/COoSb7n.png" alt="Tensora" class="header-logo">
             <div class="header-text">
                 <div class="tensora-logo">TENSORA</div>
-                <div class="tensora-tagline">QUANTUM-INSPIRED DRUG DISCOVERY · MEASURED TRUST · v3.2.0</div>
+                <div class="tensora-tagline">QUANTUM-INSPIRED DRUG DISCOVERY · MEASURED TRUST · v3.2.1</div>
                 <div class="quantum-badge" id="quantumBadge">⚛️ CHSH — unmeasured · SA 2026/05142</div>
             </div>
+        </div>
+
+        <!-- ===== BACKEND STATUS BANNER ===== -->
+        <div class="status-banner" id="statusBanner">
+            <span class="status-dot"></span>
+            <span id="statusText">Checking backend…</span>
         </div>
 
         <div class="stats-grid">
@@ -145,13 +190,13 @@
             <div class="glass-card">
                 <div class="card-header"><i class="fas fa-dna"></i><h3>1. Target Protein (Receptor)</h3></div>
                 <div class="form-group"><label>SMILES or Name</label><input type="text" id="targetSmiles" placeholder="e.g., CC(=O)OC1=CC=CC=C1C(=O)O (Aspirin)" value="CC(=O)OC1=CC=CC=C1C(=O)O"></div>
-                <div id="targetViz" class="molecule-viz"></div>
+                <div id="targetViz" class="molecule-viz"><div class="loading-state">Rendering via RDKit…</div></div>
                 <div class="form-group"><label>PDB ID (optional, for 3D protein)</label><input type="text" id="pdbId" placeholder="1CRN" value="1CRN"></div>
                 <div id="proteinViewer" class="viewer-3d"></div>
 
                 <div class="card-header" style="margin-top: 15px;"><i class="fas fa-capsules"></i><h3>2. Drug Candidate (Ligand)</h3></div>
                 <div class="form-group"><label>SMILES or Name</label><input type="text" id="drugSmiles" placeholder="e.g., CN(C)C(=N)N=C(N)N (Metformin)" value="CN(C)C(=N)N=C(N)N"></div>
-                <div id="drugViz" class="molecule-viz"></div>
+                <div id="drugViz" class="molecule-viz"><div class="loading-state">Rendering via RDKit…</div></div>
                 <div id="drugViewer3d" class="viewer-3d"></div>
 
                 <button class="btn-quantum" id="predictBtn"><i class="fas fa-chart-line"></i> Compute Chemical Similarity (Tanimoto)</button>
@@ -168,7 +213,7 @@
             </div>
         </div>
 
-        <!-- JOB EXPORT BAR (current job, not session) -->
+        <!-- JOB EXPORT BAR -->
         <div class="glass-card" style="padding:14px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
             <div style="font-size:12px; color:#8A99B0; font-family:monospace;">
                 <i class="fas fa-file-export" style="color:var(--primary);"></i>
@@ -274,7 +319,7 @@
             </div>
             <div class="footer-text">
                 <span class="highlight">⚛️ CHSH simulator live · DMRG-classical live · RDKit live · Hash-chained ledger live · Vina pending</span><br>
-                © 2026 Tensora v3.2.0 · Powered by MindTech Industries · South African Patent 2026/05142<br>
+                © 2026 Tensora v3.2.1 · Powered by MindTech Industries · South African Patent 2026/05142<br>
                 Measured trust · ENSafrica P4240ZA00/AB/mj
             </div>
         </div>
@@ -283,6 +328,8 @@
     <script>
         // ==== CONNECTED TO tensora-backend-2 ====
         const API_BASE = 'https://tensora-backend-2.onrender.com';
+        // IMPORTANT: if TENSORA_API_KEY is set on Render, paste it here.
+        // If the env var is NOT set on Render (recommended for ENSafrica test), leave blank.
         const TENSORA_API_KEY = '';
 
         function authHeaders(extra = {}) {
@@ -291,7 +338,7 @@
             return h;
         }
 
-        // ===== CURRENT JOB STATE (what the export buttons download) =====
+        // ===== CURRENT JOB STATE =====
         const currentJob = {
             job_id: null,
             label: null,
@@ -311,13 +358,28 @@
             if (!chip) return;
             const bits = [];
             if (currentJob.target_smiles && currentJob.drug_smiles) bits.push('similarity');
-            if (currentJob.dmr g_result) bits.push('dmrg');   // note: fixed below — see dmrg_result
+            if (currentJob.dmrg_result) bits.push('dmrg');
             if (currentJob.chsh_result) bits.push('chsh');
             if (currentJob.docking_prepare) bits.push('dock-prep');
             chip.textContent = bits.length ? `job: ${bits.join(' + ')}` : 'no job yet';
         }
-        // fix typo-safe reference: alias dmr g -> dmrg in case of edit
-        // (leave the function body untouched; ensure property access uses dmrg_result)
+
+        // ===== BACKEND STATUS BANNER =====
+        async function checkBackend() {
+            const banner = document.getElementById('statusBanner');
+            const text = document.getElementById('statusText');
+            try {
+                const res = await fetch(`${API_BASE}/health`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const apiKeyNote = TENSORA_API_KEY ? ' · API key set' : ' · no API key (POST endpoints require none only if TENSORA_API_KEY unset on Render)';
+                text.textContent = `Backend ${data.version} · healthy · rdkit=${data.rdkit_available} · vina=${data.vina_available}${apiKeyNote}`;
+                banner.className = 'status-banner ok';
+            } catch (e) {
+                text.textContent = `Backend unreachable (${e.message}) — Render free tier may need 30–60s to wake`;
+                banner.className = 'status-banner err';
+            }
+        }
 
         const drugLibrary = [
             { name: "Aspirin", smiles: "CC(=O)OC1=CC=CC=C1C(=O)O" },
@@ -355,24 +417,28 @@
 
         function renderDecorativeFallback(smiles) {
             const tokens = tokenizeSmiles(smiles).slice(0, 14);
-            const atoms = tokens.map(t => `<div class="atom">${t}</div>`).join('');
+            const atoms = tokens.map(t => `<div class="atom bonded">${t}</div>`).join('');
             return `<div class="fallback-atoms">${atoms}</div>
-                    <div style="width:100%;text-align:center;font-size:9px;color:#8A99B0;margin-top:8px;">Decorative fallback — RDKit render unavailable</div>`;
+                    <div class="fallback-label">Decorative fallback — RDKit render unavailable (check backend key / CORS)</div>`;
         }
 
         async function renderMoleculeRDKit(smiles, containerId) {
             const container = document.getElementById(containerId);
             if (!container) return;
-            container.innerHTML = '<div style="color:#8A99B0;font-size:11px;">Rendering via RDKit…</div>';
+            container.innerHTML = '<div class="loading-state">Rendering via RDKit…</div>';
             try {
                 const response = await fetch(`${API_BASE}/api/v1/chemistry/render`, {
                     method: 'POST',
                     headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ smiles, width: 360, height: 240 })
                 });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                if (!response.ok) {
+                    const errText = await response.text().catch(() => '');
+                    throw new Error(`HTTP ${response.status} ${errText.slice(0,120)}`);
+                }
                 container.innerHTML = await response.text();
             } catch (e) {
+                console.warn('RDKit render failed:', e);
                 container.innerHTML = renderDecorativeFallback(smiles);
             }
         }
@@ -525,7 +591,6 @@
                     throw new Error(errBody.detail || `HTTP ${response.status}`);
                 }
                 const resp = await response.json();
-                // fill currentJob
                 currentJob.target_smiles = targetSmiles;
                 currentJob.drug_smiles = drugSmiles;
                 currentJob.similarity = resp.mps_overlap;
@@ -541,7 +606,8 @@
                 document.getElementById('resultsArea').innerHTML = `
                     <div class="result-card" style="border-color: var(--danger);">
                         <div style="text-align: center; color: var(--danger);">
-                            <i class="fas fa-exclamation-triangle"></i> ${error.message}
+                            <i class="fas fa-exclamation-triangle"></i> ${error.message}<br>
+                            <span style="font-size:11px;">If this says 401, unset TENSORA_API_KEY on Render → Environment.</span>
                         </div>
                     </div>`;
             } finally {
@@ -573,6 +639,7 @@
                     </div>
                 </div>`;
 
+            // Always re-render both molecules — this fixes vanishing visualisations
             renderMoleculeRDKit(data.target_smiles, 'targetViz');
             renderMoleculeRDKit(data.drug_smiles, 'drugViz');
             render3DConformer(data.drug_smiles, 'drugViewer3d');
@@ -620,7 +687,6 @@
             }
         }
 
-        // ===== DMRG-CLASSICAL =====
         async function runDmrg() {
             const L = parseInt(document.getElementById('dmrgL').value);
             const N = parseInt(document.getElementById('dmrgN').value);
@@ -661,7 +727,6 @@
             }
         }
 
-        // ===== CHSH SIMULATOR =====
         async function runChsh() {
             const btn = document.getElementById('runChshBtn');
             const original = btn.innerHTML;
@@ -695,7 +760,6 @@
             }
         }
 
-        // ===== DOCKING WORKBENCH =====
         let preparedDock = null;
 
         async function prepareDock() {
@@ -748,7 +812,6 @@
             })();
         }
 
-        // ===== LEDGER =====
         async function loadLedger() {
             try {
                 const [recent, merkle] = await Promise.all([
@@ -770,7 +833,6 @@
             }
         }
 
-        // ===== JOB EXPORT HANDLERS =====
         async function downloadJobExport(kind) {
             if (!currentJob.target_smiles && !currentJob.drug_smiles && !currentJob.dmrg_result && !currentJob.chsh_result && !currentJob.docking_prepare) {
                 alert('Nothing to export yet — run a similarity, DMRG, CHSH, or docking-prep first.');
@@ -807,6 +869,7 @@
         }
 
         // ===== INIT =====
+        checkBackend();
         renderDrugLibrary();
         renderMoleculeRDKit(document.getElementById('targetSmiles').value, 'targetViz');
         renderMoleculeRDKit(document.getElementById('drugSmiles').value, 'drugViz');
@@ -837,7 +900,7 @@
             interactivity: { events: { onhover: { enable: true, mode: "repulse" } } }
         });
 
-        console.log('🧬 Tensora v3.2.0 | Backend:', API_BASE);
+        console.log('🧬 Tensora v3.2.1 | Backend:', API_BASE);
     </script>
 </body>
 </html>
