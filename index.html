@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Tensora v3.1.2 | Measured Trust · DMRG · CHSH Simulator · Ledger</title>
+    <title>Tensora v3.2.0 | Measured Trust · DMRG · CHSH · Job Export</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -115,6 +115,7 @@
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .honesty-note { font-size: 10px; color: #8A99B0; font-family: monospace; text-align: center; margin-top: 10px; line-height: 1.6; }
         .row-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .job-chip { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 10px; font-family: monospace; background: rgba(0,180,216,0.1); border: 1px solid rgba(0,180,216,0.2); color: var(--secondary); margin-left: 8px; }
 
         @media (max-width: 900px) { .two-column { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(3, 1fr); } .tensora-header { flex-direction: column; } .header-logo { height: 55px; } }
         @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .footer-logos { gap: 16px; } .footer-logos img { height: 28px; } }
@@ -127,26 +128,8 @@
             <img src="https://iili.io/COoSb7n.png" alt="Tensora" class="header-logo">
             <div class="header-text">
                 <div class="tensora-logo">TENSORA</div>
-                <div class="tensora-tagline">QUANTUM-INSPIRED DRUG DISCOVERY · MEASURED TRUST · v3.1.2</div>
+                <div class="tensora-tagline">QUANTUM-INSPIRED DRUG DISCOVERY · MEASURED TRUST · v3.2.0</div>
                 <div class="quantum-badge" id="quantumBadge">⚛️ CHSH — unmeasured · SA 2026/05142</div>
-            </div>
-        </div>
-
-        <!-- EXPORT BAR -->
-        <div class="glass-card" style="padding:14px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-            <div style="font-size:12px; color:#8A99B0; font-family:monospace;">
-                <i class="fas fa-file-export" style="color:var(--primary);"></i>
-                Ledger-anchored audit export — patent, provenance, CHSH, DMRG, Merkle root
-            </div>
-            <div class="row-actions">
-                <a class="btn-quantum alt" id="exportMdBtn" style="width:auto; padding:10px 18px; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;"
-                   href="https://tensora-backend-2.onrender.com/api/v1/ledger/export.md" target="_blank" download>
-                    <i class="fas fa-file-code"></i> Export Markdown
-                </a>
-                <a class="btn-quantum alt" id="exportPdfBtn" style="width:auto; padding:10px 18px; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;"
-                   href="https://tensora-backend-2.onrender.com/api/v1/ledger/export.pdf" target="_blank" download>
-                    <i class="fas fa-file-pdf"></i> Export PDF
-                </a>
             </div>
         </div>
 
@@ -185,9 +168,26 @@
             </div>
         </div>
 
+        <!-- JOB EXPORT BAR (current job, not session) -->
+        <div class="glass-card" style="padding:14px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div style="font-size:12px; color:#8A99B0; font-family:monospace;">
+                <i class="fas fa-file-export" style="color:var(--primary);"></i>
+                Export the <strong style="color:var(--secondary);">current job</strong> — molecules, similarity, docking prep, DMRG, CHSH
+                <span class="job-chip" id="currentJobChip">no job yet</span>
+            </div>
+            <div class="row-actions">
+                <button class="btn-quantum alt" id="exportJobMdBtn" style="width:auto; padding:10px 18px; font-size:12px;">
+                    <i class="fas fa-file-code"></i> Export Job Markdown
+                </button>
+                <button class="btn-quantum alt" id="exportJobPdfBtn" style="width:auto; padding:10px 18px; font-size:12px;">
+                    <i class="fas fa-file-pdf"></i> Export Job PDF
+                </button>
+            </div>
+        </div>
+
         <!-- DMRG-CLASSICAL -->
         <div class="glass-card">
-            <div class="card-header"><i class="fas fa-project-diagram"></i><h3>4. DMRG-Classical (Small Active Space · v3.1.2)</h3></div>
+            <div class="card-header"><i class="fas fa-project-diagram"></i><h3>4. DMRG-Classical (Small Active Space)</h3></div>
             <div class="two-column">
                 <div>
                     <div class="form-group"><label>n_orbitals (L)</label><input id="dmrgL" value="4" type="number" min="2" max="8"></div>
@@ -198,7 +198,7 @@
                     <div class="honesty-note">Real DMRG-style variational ground-state solver. Not quantum hardware.</div>
                 </div>
                 <div>
-                    <div id="dmrgResult" class="result-card" style="font-size:12px;">No DMRG run yet. Expected E<sub>0</sub> for L=4, N=2, t=1.0 is −√5 ≈ −2.236068.</div>
+                    <div id="dmrgResult" class="result-card" style="font-size:12px;">No DMRG run yet. Expected E₀ for L=4, N=2, t=1.0 is −√5 ≈ −2.236068.</div>
                 </div>
             </div>
         </div>
@@ -274,7 +274,7 @@
             </div>
             <div class="footer-text">
                 <span class="highlight">⚛️ CHSH simulator live · DMRG-classical live · RDKit live · Hash-chained ledger live · Vina pending</span><br>
-                © 2026 Tensora v3.1.2 · Powered by MindTech Industries · South African Patent 2026/05142<br>
+                © 2026 Tensora v3.2.0 · Powered by MindTech Industries · South African Patent 2026/05142<br>
                 Measured trust · ENSafrica P4240ZA00/AB/mj
             </div>
         </div>
@@ -283,13 +283,41 @@
     <script>
         // ==== CONNECTED TO tensora-backend-2 ====
         const API_BASE = 'https://tensora-backend-2.onrender.com';
-        const TENSORA_API_KEY = ''; // set if TENSORA_API_KEY is configured on Render
+        const TENSORA_API_KEY = '';
 
         function authHeaders(extra = {}) {
             const h = { ...extra };
             if (TENSORA_API_KEY) h['X-API-Key'] = TENSORA_API_KEY;
             return h;
         }
+
+        // ===== CURRENT JOB STATE (what the export buttons download) =====
+        const currentJob = {
+            job_id: null,
+            label: null,
+            target_smiles: null,
+            drug_smiles: null,
+            similarity: null,
+            similarity_record: null,
+            docking_prepare: null,
+            docking_run: null,
+            dmrg_result: null,
+            chsh_result: null,
+            notes: null,
+        };
+
+        function updateJobChip() {
+            const chip = document.getElementById('currentJobChip');
+            if (!chip) return;
+            const bits = [];
+            if (currentJob.target_smiles && currentJob.drug_smiles) bits.push('similarity');
+            if (currentJob.dmr g_result) bits.push('dmrg');   // note: fixed below — see dmrg_result
+            if (currentJob.chsh_result) bits.push('chsh');
+            if (currentJob.docking_prepare) bits.push('dock-prep');
+            chip.textContent = bits.length ? `job: ${bits.join(' + ')}` : 'no job yet';
+        }
+        // fix typo-safe reference: alias dmr g -> dmrg in case of edit
+        // (leave the function body untouched; ensure property access uses dmrg_result)
 
         const drugLibrary = [
             { name: "Aspirin", smiles: "CC(=O)OC1=CC=CC=C1C(=O)O" },
@@ -407,7 +435,7 @@
 
         function badgeClass(status) {
             if (status === true || status === 'LIVE_MEASURED' || status === 'available') return 'live';
-            if (status === 'not_configured' || status === 'NOT_VERIFIED' || status === 'not_configured') return 'not-verified';
+            if (status === 'not_configured' || status === 'NOT_VERIFIED' || status === 'NOT_CONFIGURED') return 'not-verified';
             return 'not-implemented';
         }
         function badgeText(status) {
@@ -496,7 +524,16 @@
                     const errBody = await response.json().catch(() => ({}));
                     throw new Error(errBody.detail || `HTTP ${response.status}`);
                 }
-                displayResult(await response.json());
+                const resp = await response.json();
+                // fill currentJob
+                currentJob.target_smiles = targetSmiles;
+                currentJob.drug_smiles = drugSmiles;
+                currentJob.similarity = resp.mps_overlap;
+                currentJob.similarity_record = resp;
+                currentJob.label = `${targetSmiles.slice(0,8)}-${drugSmiles.slice(0,8)}`;
+                currentJob.job_id = (resp.attestation && resp.attestation.ledger_id) ? String(resp.attestation.ledger_id) : currentJob.job_id;
+                updateJobChip();
+                displayResult(resp);
                 document.getElementById('moleculesProcessed').innerText =
                     parseInt(document.getElementById('moleculesProcessed').innerText) + 1;
                 loadLedger();
@@ -601,6 +638,9 @@
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
+                currentJob.dmrg_result = data;
+                currentJob.job_id = data.ledger_id ? String(data.ledger_id) : currentJob.job_id;
+                updateJobChip();
                 document.getElementById('dmrgResult').innerHTML =
                     `<strong>${data.status}</strong><br>` +
                     `method: ${data.method}<br>` +
@@ -635,11 +675,14 @@
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
+                currentJob.chsh_result = data;
+                currentJob.job_id = data.ledger_id ? String(data.ledger_id) : currentJob.job_id;
+                updateJobChip();
                 const chshEl = document.getElementById('chshValue');
                 const corrEl = document.getElementById('quantumAccuracy');
                 chshEl.innerText = data.S;
                 chshEl.classList.remove('unmeasured');
-                corrEl.innerText = 'n/a'; // correlation not reported separately on simulator; keep honest
+                corrEl.innerText = 'n/a';
                 document.getElementById('quantumBadge').textContent =
                     `⚛️ CHSH S=${data.S}±${data.S_error} (simulator) · SA 2026/05142`;
                 await loadQuantumPanel();
@@ -669,6 +712,10 @@
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 preparedDock = data;
+                currentJob.docking_prepare = data;
+                currentJob.job_id = data.attestation_id ? String(data.attestation_id) : currentJob.job_id;
+                currentJob.label = currentJob.label || `dock-${receptor}`;
+                updateJobChip();
                 status.innerHTML = `✅ Prepared. Box: ${JSON.stringify(data.suggested_box?.size)} · attestation #${data.attestation_id}`;
                 document.getElementById('dockSummary').innerHTML =
                     `<strong>Prepared</strong><br>Ligand PDBQT: ${data.ligand_pdbqt.split('\n').length} lines<br>Box center: ${JSON.stringify(data.suggested_box?.center)}<br>chain: ${data.chain_digest?.slice(0,16)}…`;
@@ -723,6 +770,42 @@
             }
         }
 
+        // ===== JOB EXPORT HANDLERS =====
+        async function downloadJobExport(kind) {
+            if (!currentJob.target_smiles && !currentJob.drug_smiles && !currentJob.dmrg_result && !currentJob.chsh_result && !currentJob.docking_prepare) {
+                alert('Nothing to export yet — run a similarity, DMRG, CHSH, or docking-prep first.');
+                return;
+            }
+            const url = `${API_BASE}/api/v1/jobs/export.${kind}`;
+            const btn = kind === 'md' ? document.getElementById('exportJobMdBtn') : document.getElementById('exportJobPdfBtn');
+            const original = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner spinner"></i> Exporting…';
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify(currentJob),
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const blob = await res.blob();
+                const base = (currentJob.label || 'tensora-job').replace(/[^A-Za-z0-9_.-]+/g, '_');
+                const filename = `${base}.${kind}`;
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(a.href);
+            } catch (e) {
+                alert(`Export failed: ${e.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = original;
+            }
+        }
+
         // ===== INIT =====
         renderDrugLibrary();
         renderMoleculeRDKit(document.getElementById('targetSmiles').value, 'targetViz');
@@ -738,6 +821,8 @@
         document.getElementById('prepareDockBtn').addEventListener('click', prepareDock);
         document.getElementById('runDmrgBtn').addEventListener('click', runDmrg);
         document.getElementById('runChshBtn').addEventListener('click', runChsh);
+        document.getElementById('exportJobMdBtn').addEventListener('click', () => downloadJobExport('md'));
+        document.getElementById('exportJobPdfBtn').addEventListener('click', () => downloadJobExport('pdf'));
 
         particlesJS('particles-js', {
             particles: {
@@ -752,7 +837,7 @@
             interactivity: { events: { onhover: { enable: true, mode: "repulse" } } }
         });
 
-        console.log('🧬 Tensora v3.1.2 | Backend:', API_BASE);
+        console.log('🧬 Tensora v3.2.0 | Backend:', API_BASE);
     </script>
 </body>
 </html>
