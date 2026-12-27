@@ -158,11 +158,38 @@
 
         @media (max-width: 900px) { .two-column { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(3, 1fr); } .tensora-header { flex-direction: column; } .header-logo { height: 55px; } }
         @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .footer-logos { gap: 16px; } .footer-logos img { height: 28px; } }
+
+        /* ===== Stakeholder welcome / session access ===== */
+        #welcomeScreen { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(900px 500px at 15% 10%, rgba(0,180,216,.16), transparent 60%), radial-gradient(800px 500px at 90% 90%, rgba(138,43,226,.18), transparent 60%), rgba(5,9,17,.97); }
+        .welcome-card { width: min(560px, 100%); padding: 38px; text-align: center; border: 1px solid rgba(0,180,216,.30); border-radius: 28px; background: rgba(12,20,34,.88); box-shadow: 0 24px 80px rgba(0,0,0,.48); backdrop-filter: blur(20px); }
+        .welcome-logo { width: min(270px, 75%); max-height: 105px; object-fit: contain; margin: 0 auto 20px; filter: drop-shadow(0 0 22px rgba(0,180,216,.25)); }
+        .welcome-title { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 800; letter-spacing: 1px; background: linear-gradient(120deg, var(--secondary), var(--primary), #b58aff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .welcome-copy { color: #aab8ca; font-size: 14px; line-height: 1.7; margin: 14px 0 22px; }
+        .welcome-key { text-align: left; margin: 18px 0 12px; }
+        .welcome-key label { display: block; color: var(--secondary); font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 7px; }
+        .welcome-key input { width: 100%; padding: 13px 15px; color: white; background: rgba(0,0,0,.32); border: 1px solid rgba(0,180,216,.28); border-radius: 12px; font: 12px monospace; }
+        .welcome-note { color: #8292a8; font: 10px/1.6 monospace; margin-top: 14px; }
+        #researchDashboard { display: none; }
+        @media (max-width: 600px) { .welcome-card { padding: 28px 20px; } }
     </style>
 </head>
 <body>
+    <section id="welcomeScreen" aria-label="TENSORA welcome">
+        <div class="welcome-card">
+            <img class="welcome-logo" src="https://iili.io/COoSb7n.png" alt="TENSORA logo">
+            <div class="welcome-title">TENSORA RESEARCH</div>
+            <p class="welcome-copy">A molecular research environment by MindTech Industries. Explore the available research tools, scientific methods and live backend capabilities.</p>
+            <div class="welcome-key">
+                <label for="sessionApiKey">Research access key (optional)</label>
+                <input id="sessionApiKey" type="password" autocomplete="off" placeholder="Enter your individual API key if provided">
+            </div>
+            <button class="btn-quantum" id="exploreResearchBtn" type="button"><i class="fas fa-flask"></i> Explore / Research</button>
+            <div class="welcome-note">The dashboard can be explored without a key. Protected research actions require an authorised API key. Any key entered is held in page memory only and cleared when the page is reloaded or locked.</div>
+        </div>
+    </section>
     <div id="particles-js"></div>
-    <div class="container">
+    <div class="container" id="researchDashboard">
+        <button id="lockResearchBtn" type="button" class="btn-quantum alt" style="width:auto;position:fixed;right:22px;top:18px;z-index:50;padding:9px 16px;font-size:11px;">Lock / Exit</button>
         <div class="tensora-header">
             <img src="https://iili.io/COoSb7n.png" alt="Tensora" class="header-logo">
             <div class="header-text">
@@ -328,9 +355,8 @@
     <script>
         // ==== CONNECTED TO tensora-backend-2 ====
         const API_BASE = 'https://tensora-backend-2.onrender.com';
-        // IMPORTANT: if TENSORA_API_KEY is set on Render, paste it here.
-        // If the env var is NOT set on Render (recommended for ENSafrica test), leave blank.
-        const TENSORA_API_KEY = '';
+        // Session-only credential: never embed a shared secret in this public HTML.
+        let TENSORA_API_KEY = '';
 
         function authHeaders(extra = {}) {
             const h = { ...extra };
@@ -372,7 +398,7 @@
                 const res = await fetch(`${API_BASE}/health`);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
-                const apiKeyNote = TENSORA_API_KEY ? ' · API key set' : ' · no API key (POST endpoints require none only if TENSORA_API_KEY unset on Render)';
+                const apiKeyNote = TENSORA_API_KEY ? ' · session key supplied' : ' · public exploration mode';
                 text.textContent = `Backend ${data.version} · healthy · rdkit=${data.rdkit_available} · vina=${data.vina_available}${apiKeyNote}`;
                 banner.className = 'status-banner ok';
             } catch (e) {
@@ -868,24 +894,40 @@
             }
         }
 
-        // ===== INIT =====
-        checkBackend();
-        renderDrugLibrary();
-        renderMoleculeRDKit(document.getElementById('targetSmiles').value, 'targetViz');
-        renderMoleculeRDKit(document.getElementById('drugSmiles').value, 'drugViz');
-        render3DConformer(document.getElementById('drugSmiles').value, 'drugViewer3d');
-        renderProtein3D(document.getElementById('pdbId').value, 'proteinViewer');
-        loadCapabilities();
-        loadQuantumPanel();
-        loadLedger();
-        setInterval(loadLedger, 15000);
-        document.getElementById('predictBtn').addEventListener('click', predictBinding);
-        document.getElementById('chatBtn').addEventListener('click', askTensora);
-        document.getElementById('prepareDockBtn').addEventListener('click', prepareDock);
-        document.getElementById('runDmrgBtn').addEventListener('click', runDmrg);
-        document.getElementById('runChshBtn').addEventListener('click', runChsh);
-        document.getElementById('exportJobMdBtn').addEventListener('click', () => downloadJobExport('md'));
-        document.getElementById('exportJobPdfBtn').addEventListener('click', () => downloadJobExport('pdf'));
+        // ===== DASHBOARD STARTUP: runs only after the visitor chooses Explore =====
+        function startResearchDashboard() {
+            checkBackend();
+            renderDrugLibrary();
+            renderMoleculeRDKit(document.getElementById('targetSmiles').value, 'targetViz');
+            renderMoleculeRDKit(document.getElementById('drugSmiles').value, 'drugViz');
+            render3DConformer(document.getElementById('drugSmiles').value, 'drugViewer3d');
+            renderProtein3D(document.getElementById('pdbId').value, 'proteinViewer');
+            loadCapabilities();
+            loadQuantumPanel();
+            loadLedger();
+            setInterval(loadLedger, 15000);
+            document.getElementById('predictBtn').addEventListener('click', predictBinding);
+            document.getElementById('chatBtn').addEventListener('click', askTensora);
+            document.getElementById('prepareDockBtn').addEventListener('click', prepareDock);
+            document.getElementById('runDmrgBtn').addEventListener('click', runDmrg);
+            document.getElementById('runChshBtn').addEventListener('click', runChsh);
+            document.getElementById('exportJobMdBtn').addEventListener('click', () => downloadJobExport('md'));
+            document.getElementById('exportJobPdfBtn').addEventListener('click', () => downloadJobExport('pdf'));
+        }
+
+        document.getElementById('lockResearchBtn').addEventListener('click', () => {
+            TENSORA_API_KEY = '';
+            document.getElementById('researchDashboard').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'flex';
+        });
+
+        document.getElementById('exploreResearchBtn').addEventListener('click', () => {
+            TENSORA_API_KEY = document.getElementById('sessionApiKey').value.trim();
+            document.getElementById('sessionApiKey').value = '';
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('researchDashboard').style.display = 'block';
+            startResearchDashboard();
+        });
 
         particlesJS('particles-js', {
             particles: {
