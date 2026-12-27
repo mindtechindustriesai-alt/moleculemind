@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Tensora v3.2.1 | Measured Trust · DMRG · CHSH · Job Export</title>
+    <title>Tensora v3.2.0 | Measured Trust · DMRG · CHSH · Job Export</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -34,6 +34,11 @@
         #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.45; }
         .container { max-width: 1400px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
 
+        .top-controls {
+            position: fixed; right: 22px; top: 18px; z-index: 50;
+            display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+        }
+
         /* ===== Backend status banner ===== */
         .status-banner {
             background: rgba(0,180,216,0.08); border: 1px solid rgba(0,180,216,0.25);
@@ -53,7 +58,6 @@
         .header-text { display: flex; flex-direction: column; align-items: center; }
         .tensora-logo { font-size: 2rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--secondary), var(--quantum)); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -1px; }
         .tensora-tagline { font-size: 0.7rem; color: var(--secondary); letter-spacing: 3px; margin-top: 4px; }
-        .quantum-badge { background: rgba(138,43,226,0.12); border: 1px solid rgba(138,43,226,0.45); border-radius: 60px; padding: 4px 16px; font-size: 10px; font-family: monospace; color: var(--warning); display: inline-block; margin-top: 6px; backdrop-filter: blur(8px); }
 
         .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-bottom: 25px; }
         .stat-card { background: var(--glass-soft); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); border: 1px solid var(--glass-border); border-radius: 20px; padding: 18px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.04); }
@@ -83,7 +87,6 @@
         .similarity-bar { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin: 10px 0; }
         .similarity-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); width: 0%; border-radius: 4px; transition: width 0.5s ease; }
 
-        /* ===== Molecule viz FIXED: visible background, visible fallback ===== */
         .molecule-viz {
             display: flex; justify-content: center; align-items: center;
             min-height: 140px; padding: 12px;
@@ -110,9 +113,7 @@
             width: 100%; text-align: center; font-size: 9px;
             color: var(--warning); margin-top: 8px; font-family: monospace;
         }
-        .molecule-viz .loading-state {
-            color: #8A99B0; font-size: 11px; font-family: monospace;
-        }
+        .molecule-viz .loading-state { color: #8A99B0; font-size: 11px; font-family: monospace; }
 
         .viewer-3d { width: 100%; height: 300px; background: rgba(0,0,0,0.22); border: 1px solid rgba(0,180,216,0.16); border-radius: 16px; margin: 15px 0; position: relative; overflow: hidden; }
         .viewer-3d > div, .viewer-3d canvas { background: transparent !important; }
@@ -128,9 +129,9 @@
         .capability-card.not-implemented { border-left-color: var(--danger); }
         .capability-name { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
         .capability-status { font-size: 10px; font-family: monospace; padding: 2px 8px; border-radius: 10px; display: inline-block; }
-        .status-live { background: rgba(0,255,136,0.12); color: var(--success); }
-        .status-not_verified { background: rgba(255,209,102,0.12); color: var(--warning); }
-        .status-not_implemented, .status-not_configured { background: rgba(239,71,111,0.12); color: var(--danger); }
+        .status-live, .status-true, .status-available, .status-implemented_classical_small_active_space { background: rgba(0,255,136,0.12); color: var(--success); }
+        .status-not_verified, .status-not_configured, .status-not_configured_cap { background: rgba(255,209,102,0.12); color: var(--warning); }
+        .status-not_implemented, .status-false { background: rgba(239,71,111,0.12); color: var(--danger); }
 
         .chat-log { max-height: 320px; overflow-y: auto; background: rgba(0,0,0,0.20); border: 1px solid rgba(0,180,216,0.12); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
         .chat-msg { margin-bottom: 12px; font-size: 13px; line-height: 1.55; }
@@ -159,7 +160,6 @@
         @media (max-width: 900px) { .two-column { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(3, 1fr); } .tensora-header { flex-direction: column; } .header-logo { height: 55px; } }
         @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .footer-logos { gap: 16px; } .footer-logos img { height: 28px; } }
 
-        /* ===== Stakeholder welcome / session access ===== */
         #welcomeScreen { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(900px 500px at 15% 10%, rgba(0,180,216,.16), transparent 60%), radial-gradient(800px 500px at 90% 90%, rgba(138,43,226,.18), transparent 60%), rgba(5,9,17,.97); }
         .welcome-card { width: min(560px, 100%); padding: 38px; text-align: center; border: 1px solid rgba(0,180,216,.30); border-radius: 28px; background: rgba(12,20,34,.88); box-shadow: 0 24px 80px rgba(0,0,0,.48); backdrop-filter: blur(20px); }
         .welcome-logo { width: min(270px, 75%); max-height: 105px; object-fit: contain; margin: 0 auto 20px; filter: drop-shadow(0 0 22px rgba(0,180,216,.25)); }
@@ -187,19 +187,26 @@
             <div class="welcome-note">The dashboard can be explored without a key. Protected research actions require an authorised API key. Any key entered is held in page memory only and cleared when the page is reloaded or locked.</div>
         </div>
     </section>
+
     <div id="particles-js"></div>
     <div class="container" id="researchDashboard">
-        <button id="lockResearchBtn" type="button" class="btn-quantum alt" style="width:auto;position:fixed;right:22px;top:18px;z-index:50;padding:9px 16px;font-size:11px;">Lock / Exit</button>
+        <div class="top-controls">
+            <button id="wakeBackendBtn" type="button" class="btn-quantum" style="width:auto;padding:9px 15px;font-size:11px;">
+                <i class="fas fa-bolt"></i> Wake Backend
+            </button>
+            <button id="lockResearchBtn" type="button" class="btn-quantum alt" style="width:auto;padding:9px 16px;font-size:11px;">
+                Lock / Exit
+            </button>
+        </div>
+
         <div class="tensora-header">
             <img src="https://iili.io/COoSb7n.png" alt="Tensora" class="header-logo">
             <div class="header-text">
                 <div class="tensora-logo">TENSORA</div>
-                <div class="tensora-tagline">QUANTUM-INSPIRED DRUG DISCOVERY · MEASURED TRUST · v3.2.1</div>
-                <div class="quantum-badge" id="quantumBadge">⚛️ CHSH — unmeasured · SA 2026/05142</div>
+                <div class="tensora-tagline">QUANTUM-INSPIRED DRUG DISCOVERY · MEASURED TRUST</div>
             </div>
         </div>
 
-        <!-- ===== BACKEND STATUS BANNER ===== -->
         <div class="status-banner" id="statusBanner">
             <span class="status-dot"></span>
             <span id="statusText">Checking backend…</span>
@@ -216,13 +223,13 @@
         <div class="two-column">
             <div class="glass-card">
                 <div class="card-header"><i class="fas fa-dna"></i><h3>1. Target Protein (Receptor)</h3></div>
-                <div class="form-group"><label>SMILES or Name</label><input type="text" id="targetSmiles" placeholder="e.g., CC(=O)OC1=CC=CC=C1C(=O)O (Aspirin)" value="CC(=O)OC1=CC=CC=C1C(=O)O"></div>
+                <div class="form-group"><label>SMILES or Name</label><input type="text" id="targetSmiles" value="CC(=O)OC1=CC=CC=C1C(=O)O"></div>
                 <div id="targetViz" class="molecule-viz"><div class="loading-state">Rendering via RDKit…</div></div>
-                <div class="form-group"><label>PDB ID (optional, for 3D protein)</label><input type="text" id="pdbId" placeholder="1CRN" value="1CRN"></div>
+                <div class="form-group"><label>PDB ID (optional, for 3D protein)</label><input type="text" id="pdbId" value="1CRN"></div>
                 <div id="proteinViewer" class="viewer-3d"></div>
 
                 <div class="card-header" style="margin-top: 15px;"><i class="fas fa-capsules"></i><h3>2. Drug Candidate (Ligand)</h3></div>
-                <div class="form-group"><label>SMILES or Name</label><input type="text" id="drugSmiles" placeholder="e.g., CN(C)C(=N)N=C(N)N (Metformin)" value="CN(C)C(=N)N=C(N)N"></div>
+                <div class="form-group"><label>SMILES or Name</label><input type="text" id="drugSmiles" value="CN(C)C(=N)N=C(N)N"></div>
                 <div id="drugViz" class="molecule-viz"><div class="loading-state">Rendering via RDKit…</div></div>
                 <div id="drugViewer3d" class="viewer-3d"></div>
 
@@ -240,7 +247,6 @@
             </div>
         </div>
 
-        <!-- JOB EXPORT BAR -->
         <div class="glass-card" style="padding:14px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
             <div style="font-size:12px; color:#8A99B0; font-family:monospace;">
                 <i class="fas fa-file-export" style="color:var(--primary);"></i>
@@ -257,7 +263,6 @@
             </div>
         </div>
 
-        <!-- DMRG-CLASSICAL -->
         <div class="glass-card">
             <div class="card-header"><i class="fas fa-project-diagram"></i><h3>4. DMRG-Classical (Small Active Space)</h3></div>
             <div class="two-column">
@@ -275,7 +280,6 @@
             </div>
         </div>
 
-        <!-- DOCKING WORKBENCH -->
         <div class="glass-card" id="dockingCard">
             <div class="card-header"><i class="fas fa-flask-vial"></i><h3>5. Docking Workbench (Prepared; Vina Not Configured Yet)</h3></div>
             <div class="two-column">
@@ -290,10 +294,9 @@
                 </div>
             </div>
             <div id="dockViewer" class="viewer-3d" style="height:420px;"></div>
-            <div class="honesty-note">Receptor PDB loaded directly from RCSB; ligand PDBQT from RDKit ETKDG + MMFF + Gasteiger/AD4. AutoDock Vina docking returns 503 NOT_CONFIGURED in the current deploy (Docker runtime pending).</div>
+            <div class="honesty-note">Receptor PDB loaded directly from RCSB; ligand PDBQT from RDKit ETKDG + MMFF + Gasteiger/AD4. AutoDock Vina returns 503 NOT_CONFIGURED in the current deploy.</div>
         </div>
 
-        <!-- ATTESTATION LEDGER -->
         <div class="glass-card">
             <div class="card-header"><i class="fas fa-link"></i><h3>6. Attestation Ledger (Hash-Chained)</h3></div>
             <div id="ledgerSummary" class="result-card" style="font-size:12px;">Loading…</div>
@@ -302,13 +305,13 @@
         </div>
 
         <div class="glass-card">
-            <div class="card-header"><i class="fas fa-comments"></i><h3>7. TENSORA Research Chat (Luvuno v6.1)</h3></div>
+            <div class="card-header"><i class="fas fa-comments"></i><h3>7. TENSORA Research Chat</h3></div>
             <div class="chat-log" id="chatLog">
                 <div class="chat-msg assistant">Ask TENSORA about RDKit, docking, DMRG, or molecular fingerprints.</div>
             </div>
             <div class="form-group"><textarea id="chatPrompt" placeholder="e.g., Explain how RDKit fingerprints work."></textarea></div>
             <button class="btn-quantum" id="chatBtn"><i class="fas fa-paper-plane"></i> Ask TENSORA</button>
-            <div class="honesty-note">Gateway: MindTech Intelligence Router v6.1 · Gemini 3.5 Flash Lite · No fabricated quantum values.</div>
+            <div class="honesty-note">Gateway: MindTech Intelligence Router · No fabricated quantum values.</div>
         </div>
 
         <div class="glass-card">
@@ -332,7 +335,7 @@
             <div style="margin-top:14px;">
                 <button class="btn-quantum" id="runChshBtn"><i class="fas fa-atom"></i> Run CHSH Simulator (honest, not hardware)</button>
             </div>
-            <div class="honesty-note">Per SA 2026/05142 "measured trust": no CHSH value is displayed unless measured. hardware_verified flips to true only when a 4-setting IBM hardware run is recorded.</div>
+            <div class="honesty-note">Measured trust: no CHSH value is displayed unless measured. hardware_verified flips to true only when a 4-setting hardware run is recorded.</div>
         </div>
 
         <div class="footer">
@@ -345,17 +348,14 @@
                 <img src="https://i.postimg.cc/QtyvGF3B/Quantum-AI-image-logo-removebg-preview.png" alt="Quantum AI">
             </div>
             <div class="footer-text">
-                <span class="highlight">⚛️ CHSH simulator live · DMRG-classical live · RDKit live · Hash-chained ledger live · Vina pending</span><br>
-                © 2026 Tensora v3.2.1 · Powered by MindTech Industries · South African Patent 2026/05142<br>
-                Measured trust · ENSafrica P4240ZA00/AB/mj
+                <span class="highlight">CHSH simulator live · DMRG-classical live · RDKit live · Hash-chained ledger live · Vina pending</span><br>
+                © 2026 Tensora v3.2.0 · Powered by MindTech Industries · Measured trust
             </div>
         </div>
     </div>
 
     <script>
-        // ==== CONNECTED TO tensora-backend-2 ====
         const API_BASE = 'https://tensora-backend-2.onrender.com';
-        // Session-only credential: never embed a shared secret in this public HTML.
         let TENSORA_API_KEY = '';
 
         function authHeaders(extra = {}) {
@@ -364,19 +364,10 @@
             return h;
         }
 
-        // ===== CURRENT JOB STATE =====
         const currentJob = {
-            job_id: null,
-            label: null,
-            target_smiles: null,
-            drug_smiles: null,
-            similarity: null,
-            similarity_record: null,
-            docking_prepare: null,
-            docking_run: null,
-            dmrg_result: null,
-            chsh_result: null,
-            notes: null,
+            job_id: null, label: null, target_smiles: null, drug_smiles: null,
+            similarity: null, similarity_record: null, docking_prepare: null,
+            docking_run: null, dmrg_result: null, chsh_result: null, notes: null,
         };
 
         function updateJobChip() {
@@ -390,7 +381,6 @@
             chip.textContent = bits.length ? `job: ${bits.join(' + ')}` : 'no job yet';
         }
 
-        // ===== BACKEND STATUS BANNER =====
         async function checkBackend() {
             const banner = document.getElementById('statusBanner');
             const text = document.getElementById('statusText');
@@ -399,11 +389,43 @@
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 const apiKeyNote = TENSORA_API_KEY ? ' · session key supplied' : ' · public exploration mode';
-                text.textContent = `Backend ${data.version} · healthy · rdkit=${data.rdkit_available} · vina=${data.vina_available}${apiKeyNote}`;
+                text.textContent = `Backend ${data.version} · ${data.status} · rdkit=${data.rdkit_available} · vina=${data.vina_available}${apiKeyNote}`;
                 banner.className = 'status-banner ok';
+                return true;
             } catch (e) {
-                text.textContent = `Backend unreachable (${e.message}) — Render free tier may need 30–60s to wake`;
+                text.textContent = `Backend offline (${e.message}) — click "Wake Backend" to retry`;
                 banner.className = 'status-banner err';
+                return false;
+            }
+        }
+
+        async function wakeBackend() {
+            const btn = document.getElementById('wakeBackendBtn');
+            const banner = document.getElementById('statusBanner');
+            const text = document.getElementById('statusText');
+            const original = btn.innerHTML;
+            const started = performance.now();
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner spinner"></i> Waking…';
+            banner.className = 'status-banner';
+            text.textContent = 'Sending wake signal to backend…';
+
+            const timer = setInterval(() => {
+                const sec = ((performance.now() - started) / 1000).toFixed(0);
+                text.textContent = `Waking backend… ${sec}s elapsed`;
+            }, 1000);
+
+            try {
+                const ok = await checkBackend();
+                if (ok) {
+                    const sec = ((performance.now() - started) / 1000).toFixed(1);
+                    text.textContent += ` · awake in ${sec}s`;
+                    await Promise.all([loadCapabilities(), loadQuantumPanel(), loadLedger()]);
+                }
+            } finally {
+                clearInterval(timer);
+                btn.disabled = false;
+                btn.innerHTML = original;
             }
         }
 
@@ -445,7 +467,7 @@
             const tokens = tokenizeSmiles(smiles).slice(0, 14);
             const atoms = tokens.map(t => `<div class="atom bonded">${t}</div>`).join('');
             return `<div class="fallback-atoms">${atoms}</div>
-                    <div class="fallback-label">Decorative fallback — RDKit render unavailable (check backend key / CORS)</div>`;
+                    <div class="fallback-label">Decorative fallback — RDKit render unavailable (check API key / CORS)</div>`;
         }
 
         async function renderMoleculeRDKit(smiles, containerId) {
@@ -458,13 +480,9 @@
                     headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ smiles, width: 360, height: 240 })
                 });
-                if (!response.ok) {
-                    const errText = await response.text().catch(() => '');
-                    throw new Error(`HTTP ${response.status} ${errText.slice(0,120)}`);
-                }
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 container.innerHTML = await response.text();
             } catch (e) {
-                console.warn('RDKit render failed:', e);
                 container.innerHTML = renderDecorativeFallback(smiles);
             }
         }
@@ -526,7 +544,7 @@
         }
 
         function badgeClass(status) {
-            if (status === true || status === 'LIVE_MEASURED' || status === 'available') return 'live';
+            if (status === true || status === 'LIVE_MEASURED' || status === 'available' || String(status).startsWith('implemented')) return 'live';
             if (status === 'not_configured' || status === 'NOT_VERIFIED' || status === 'NOT_CONFIGURED') return 'not-verified';
             return 'not-implemented';
         }
@@ -569,7 +587,6 @@
             try {
                 const qs = await fetch(`${API_BASE}/api/quantum/status`).then(r => r.json());
                 const chsh = await fetch(`${API_BASE}/api/v1/verify/chsh`).then(r => r.json());
-                const isSim = chsh.status === 'SIMULATOR_MEASURED';
                 const sDisplay = (chsh.S === null || chsh.S === undefined) ? 'unmeasured' : chsh.S;
                 const errDisplay = (chsh.S_error === null || chsh.S_error === undefined) ? '' : ` ± ${chsh.S_error}`;
                 panel.innerHTML = `
@@ -583,7 +600,7 @@
                         </div>
                         <div>
                             <div style="font-size:11px;color:#8A99B0;">/api/v1/verify/chsh</div>
-                            <div style="font-size:20px;font-weight:800;color:${isSim ? 'var(--warning)' : 'var(--warning)'};">${chsh.status}</div>
+                            <div style="font-size:20px;font-weight:800;color:var(--warning);">${chsh.status}</div>
                             <div style="font-size:11px;margin-top:6px;">CHSH S: <strong>${sDisplay}${errDisplay}</strong></div>
                             <div style="font-size:11px;">hardware_verified: <strong>${chsh.hardware_verified}</strong></div>
                             <div style="font-size:11px;">job_id: <strong>${chsh.job_id === null ? 'none configured' : chsh.job_id}</strong></div>
@@ -591,11 +608,16 @@
                         </div>
                     </div>
                     <div style="margin-top:14px;font-size:11px;color:#8A99B0;font-family:monospace;line-height:1.6;">
-                        ${qs.message}<br>${chsh.message}
+                        ${qs.message || ''}<br>${chsh.message || ''}
                     </div>`;
             } catch (e) {
                 panel.innerHTML = `<div style="color:var(--danger);text-align:center;">Quantum status endpoint unreachable: ${e.message}</div>`;
             }
+        }
+
+        async function parseError(response) {
+            const errBody = await response.json().catch(() => ({}));
+            return errBody.detail || `HTTP ${response.status}`;
         }
 
         async function predictBinding() {
@@ -612,17 +634,14 @@
                     headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ target_smiles: targetSmiles, drug_smiles: drugSmiles })
                 });
-                if (!response.ok) {
-                    const errBody = await response.json().catch(() => ({}));
-                    throw new Error(errBody.detail || `HTTP ${response.status}`);
-                }
+                if (!response.ok) throw new Error(await parseError(response));
                 const resp = await response.json();
                 currentJob.target_smiles = targetSmiles;
                 currentJob.drug_smiles = drugSmiles;
                 currentJob.similarity = resp.mps_overlap;
                 currentJob.similarity_record = resp;
                 currentJob.label = `${targetSmiles.slice(0,8)}-${drugSmiles.slice(0,8)}`;
-                currentJob.job_id = (resp.attestation && resp.attestation.ledger_id) ? String(resp.attestation.ledger_id) : currentJob.job_id;
+                currentJob.job_id = resp.attestation?.ledger_id ? String(resp.attestation.ledger_id) : currentJob.job_id;
                 updateJobChip();
                 displayResult(resp);
                 document.getElementById('moleculesProcessed').innerText =
@@ -632,8 +651,7 @@
                 document.getElementById('resultsArea').innerHTML = `
                     <div class="result-card" style="border-color: var(--danger);">
                         <div style="text-align: center; color: var(--danger);">
-                            <i class="fas fa-exclamation-triangle"></i> ${error.message}<br>
-                            <span style="font-size:11px;">If this says 401, unset TENSORA_API_KEY on Render → Environment.</span>
+                            <i class="fas fa-exclamation-triangle"></i> ${error.message}
                         </div>
                     </div>`;
             } finally {
@@ -665,7 +683,6 @@
                     </div>
                 </div>`;
 
-            // Always re-render both molecules — this fixes vanishing visualisations
             renderMoleculeRDKit(data.target_smiles, 'targetViz');
             renderMoleculeRDKit(data.drug_smiles, 'drugViz');
             render3DConformer(data.drug_smiles, 'drugViewer3d');
@@ -689,10 +706,7 @@
                     headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ prompt, history: [], system_prompt: 'You are TENSORA, the MindTech molecular research assistant.' })
                 });
-                if (!response.ok) {
-                    const errBody = await response.json().catch(() => ({}));
-                    throw new Error(errBody.detail || `HTTP ${response.status}`);
-                }
+                if (!response.ok) throw new Error(await parseError(response));
                 const data = await response.json();
                 const result = data.result || {};
                 const tel = result.telemetry || {};
@@ -728,7 +742,7 @@
                     headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ n_orbitals: L, n_electrons: N, bond_dim: bond, hopping: t, n_sweeps: 6 })
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) throw new Error(await parseError(res));
                 const data = await res.json();
                 currentJob.dmrg_result = data;
                 currentJob.job_id = data.ledger_id ? String(data.ledger_id) : currentJob.job_id;
@@ -764,7 +778,7 @@
                     headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ mode: 'simulator', shots: 1024 })
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) throw new Error(await parseError(res));
                 const data = await res.json();
                 currentJob.chsh_result = data;
                 currentJob.job_id = data.ledger_id ? String(data.ledger_id) : currentJob.job_id;
@@ -774,8 +788,6 @@
                 chshEl.innerText = data.S;
                 chshEl.classList.remove('unmeasured');
                 corrEl.innerText = 'n/a';
-                document.getElementById('quantumBadge').textContent =
-                    `⚛️ CHSH S=${data.S}±${data.S_error} (simulator) · SA 2026/05142`;
                 await loadQuantumPanel();
                 loadLedger();
             } catch (e) {
@@ -785,8 +797,6 @@
                 btn.innerHTML = original;
             }
         }
-
-        let preparedDock = null;
 
         async function prepareDock() {
             const ligand = document.getElementById('dockLigand').value.trim();
@@ -799,20 +809,19 @@
                     headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ ligand_smiles: ligand, receptor_pdb_id: receptor })
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) throw new Error(await parseError(res));
                 const data = await res.json();
-                preparedDock = data;
                 currentJob.docking_prepare = data;
                 currentJob.job_id = data.attestation_id ? String(data.attestation_id) : currentJob.job_id;
                 currentJob.label = currentJob.label || `dock-${receptor}`;
                 updateJobChip();
-                status.innerHTML = `✅ Prepared. Box: ${JSON.stringify(data.suggested_box?.size)} · attestation #${data.attestation_id}`;
+                status.innerHTML = `Prepared. Box: ${JSON.stringify(data.suggested_box?.size)} · attestation #${data.attestation_id}`;
                 document.getElementById('dockSummary').innerHTML =
                     `<strong>Prepared</strong><br>Ligand PDBQT: ${data.ligand_pdbqt.split('\n').length} lines<br>Box center: ${JSON.stringify(data.suggested_box?.center)}<br>chain: ${data.chain_digest?.slice(0,16)}…`;
                 renderDockViewer(receptor, data.ligand_pdbqt);
                 loadLedger();
             } catch (e) {
-                status.innerHTML = `❌ ${e.message}`;
+                status.innerHTML = `${e.message}`;
             }
         }
 
@@ -875,13 +884,12 @@
                     headers: authHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify(currentJob),
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) throw new Error(await parseError(res));
                 const blob = await res.blob();
                 const base = (currentJob.label || 'tensora-job').replace(/[^A-Za-z0-9_.-]+/g, '_');
-                const filename = `${base}.${kind}`;
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = filename;
+                a.download = `${base}.${kind}`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -894,7 +902,6 @@
             }
         }
 
-        // ===== DASHBOARD STARTUP: runs only after the visitor chooses Explore =====
         function startResearchDashboard() {
             checkBackend();
             renderDrugLibrary();
@@ -906,6 +913,7 @@
             loadQuantumPanel();
             loadLedger();
             setInterval(loadLedger, 15000);
+            document.getElementById('wakeBackendBtn').addEventListener('click', wakeBackend);
             document.getElementById('predictBtn').addEventListener('click', predictBinding);
             document.getElementById('chatBtn').addEventListener('click', askTensora);
             document.getElementById('prepareDockBtn').addEventListener('click', prepareDock);
@@ -941,8 +949,6 @@
             },
             interactivity: { events: { onhover: { enable: true, mode: "repulse" } } }
         });
-
-        console.log('🧬 Tensora v3.2.1 | Backend:', API_BASE);
     </script>
 </body>
 </html>
