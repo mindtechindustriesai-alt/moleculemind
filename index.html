@@ -306,6 +306,17 @@
 
         <div class="glass-card">
             <div class="card-header"><i class="fas fa-comments"></i><h3>7. TENSORA Research Chat</h3></div>
+            <div class="form-group" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                <input id="chatApiKeyInput" type="password" autocomplete="off"
+                       placeholder="Paste X-API-Key for testing (matches TENSORA_API_KEY)"
+                       style="flex:1;min-width:240px;padding:10px 12px;border-radius:12px;">
+                <button class="btn-quantum alt" id="saveChatKeyBtn" type="button" style="width:auto;padding:10px 16px;font-size:12px;">
+                    Save Key
+                </button>
+                <button class="btn-quantum" id="clearChatKeyBtn" type="button" style="width:auto;padding:10px 14px;font-size:12px;">
+                    Clear
+                </button>
+            </div>
             <div class="chat-log" id="chatLog">
                 <div class="chat-msg assistant">Ask TENSORA about RDKit, docking, DMRG, or molecular fingerprints.</div>
             </div>
@@ -356,12 +367,21 @@
 
     <script>
         const API_BASE = 'https://tensora-backend-2.onrender.com';
+        const CHAT_KEY_STORAGE = 'tensora_session_api_key';
         let TENSORA_API_KEY = '';
 
         function authHeaders(extra = {}) {
             const h = { ...extra };
             if (TENSORA_API_KEY) h['X-API-Key'] = TENSORA_API_KEY;
             return h;
+        }
+
+        function syncChatKeyUI() {
+            const input = document.getElementById('chatApiKeyInput');
+            if (!input) return;
+            const saved = sessionStorage.getItem(CHAT_KEY_STORAGE) || '';
+            if (saved && !TENSORA_API_KEY) TENSORA_API_KEY = saved;
+            input.value = TENSORA_API_KEY;
         }
 
         const currentJob = {
@@ -902,7 +922,10 @@
             }
         }
 
+        let dashboardInitialized = false;
+
         function startResearchDashboard() {
+            syncChatKeyUI();
             checkBackend();
             renderDrugLibrary();
             renderMoleculeRDKit(document.getElementById('targetSmiles').value, 'targetViz');
@@ -912,25 +935,48 @@
             loadCapabilities();
             loadQuantumPanel();
             loadLedger();
-            setInterval(loadLedger, 15000);
-            document.getElementById('wakeBackendBtn').addEventListener('click', wakeBackend);
-            document.getElementById('predictBtn').addEventListener('click', predictBinding);
-            document.getElementById('chatBtn').addEventListener('click', askTensora);
-            document.getElementById('prepareDockBtn').addEventListener('click', prepareDock);
-            document.getElementById('runDmrgBtn').addEventListener('click', runDmrg);
-            document.getElementById('runChshBtn').addEventListener('click', runChsh);
-            document.getElementById('exportJobMdBtn').addEventListener('click', () => downloadJobExport('md'));
-            document.getElementById('exportJobPdfBtn').addEventListener('click', () => downloadJobExport('pdf'));
+
+            if (!dashboardInitialized) {
+                dashboardInitialized = true;
+                setInterval(loadLedger, 15000);
+                document.getElementById('wakeBackendBtn').addEventListener('click', wakeBackend);
+                document.getElementById('predictBtn').addEventListener('click', predictBinding);
+                document.getElementById('chatBtn').addEventListener('click', askTensora);
+                document.getElementById('prepareDockBtn').addEventListener('click', prepareDock);
+                document.getElementById('runDmrgBtn').addEventListener('click', runDmrg);
+                document.getElementById('runChshBtn').addEventListener('click', runChsh);
+                document.getElementById('exportJobMdBtn').addEventListener('click', () => downloadJobExport('md'));
+                document.getElementById('exportJobPdfBtn').addEventListener('click', () => downloadJobExport('pdf'));
+                document.getElementById('saveChatKeyBtn')?.addEventListener('click', () => {
+                    const val = (document.getElementById('chatApiKeyInput')?.value || '').trim();
+                    TENSORA_API_KEY = val;
+                    if (val) sessionStorage.setItem(CHAT_KEY_STORAGE, val);
+                    else sessionStorage.removeItem(CHAT_KEY_STORAGE);
+                    checkBackend();
+                });
+                document.getElementById('clearChatKeyBtn')?.addEventListener('click', () => {
+                    TENSORA_API_KEY = '';
+                    sessionStorage.removeItem(CHAT_KEY_STORAGE);
+                    const input = document.getElementById('chatApiKeyInput');
+                    if (input) input.value = '';
+                    checkBackend();
+                });
+            }
         }
 
         document.getElementById('lockResearchBtn').addEventListener('click', () => {
             TENSORA_API_KEY = '';
+            sessionStorage.removeItem(CHAT_KEY_STORAGE);
+            const chatInput = document.getElementById('chatApiKeyInput');
+            if (chatInput) chatInput.value = '';
             document.getElementById('researchDashboard').style.display = 'none';
             document.getElementById('welcomeScreen').style.display = 'flex';
         });
 
         document.getElementById('exploreResearchBtn').addEventListener('click', () => {
-            TENSORA_API_KEY = document.getElementById('sessionApiKey').value.trim();
+            const entered = document.getElementById('sessionApiKey').value.trim();
+            TENSORA_API_KEY = entered || sessionStorage.getItem(CHAT_KEY_STORAGE) || '';
+            if (TENSORA_API_KEY) sessionStorage.setItem(CHAT_KEY_STORAGE, TENSORA_API_KEY);
             document.getElementById('sessionApiKey').value = '';
             document.getElementById('welcomeScreen').style.display = 'none';
             document.getElementById('researchDashboard').style.display = 'block';
